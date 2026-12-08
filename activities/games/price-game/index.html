@@ -183,7 +183,10 @@ details a{color:var(--blue2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .les .rt tr,.les .col,.les .card>p,.lines li{transition:opacity .35s,transform .35s}
 .hid{visibility:hidden;opacity:0;transform:translateY(8px)}
-.rt tr.hid td{border-color:transparent}
+.rt td{transition:color .35s}
+.rt td.hid{visibility:visible;opacity:1;transform:none}
+.rt td.hid,.rt td.hid *{color:transparent!important}
+.rt tr:has(td:first-child.hid) td{border-color:transparent}
 #lnext small{font-weight:600;opacity:.7;margin-left:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -336,7 +339,7 @@ l1(){return lesson('l1')},l2(){return lesson('l2')},l3(){return lesson('l3')},
 end(){const o=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s),max=Math.max(1,o[0].s);return `${head('And the winners are…','','')}
 <div class="podium">${o.map((t,r)=>`<div class="pod" style="--tc:${t.c}"><span class="nm">${r===0?'🏆 ':''}${esc(t.n)}</span><div class="blk" style="height:${Math.max(18,t.s/max*42)}vh;animation-delay:${(o.length-r)*.25}s">${t.s}</div></div>`).join('')}</div>
 <div class="cans"><span>✓ I can read big prices.</span><span>✓ I can compare prices.</span><span>✓ I can say dates.</span><span>✓ I can use since and for.</span><span>✓ I can talk about what I bought.</span></div>`}};
-const RV='.les .rt tr:not(:first-child),.les .col,.les .card>p,.lines li';
+const RV='.les .rt tr:not(:first-child) td,.les .col,.les .card>p,.lines li';
 function applyReveal(announce){if(!LES[S.scr])return;const it=[...document.querySelectorAll(RV)],n=it.length;V.shown=Math.min(V.shown||0,n);
 it.forEach((e,i)=>{const h=i>=V.shown;e.classList.toggle('hid',h);if(h)e.setAttribute('aria-hidden','true');else e.removeAttribute('aria-hidden')});
 const b=$('#lnext');if(b)b.innerHTML=V.shown<n?`Show next ▶<small>${V.shown}/${n}</small>`:'Next step ▶';const a=$('#lall');if(a)a.hidden=!n||V.shown>=n;
