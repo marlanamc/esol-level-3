@@ -178,6 +178,10 @@ details a{color:var(--blue2)}
 @media(max-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:900px){.play,.wheelwrap,.shop,.setup,.les{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rhead .how{margin-left:0}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.les .rt tr,.les .col,.les .card>p,.lines li{transition:opacity .35s,transform .35s}
+.hid{visibility:hidden;opacity:0;transform:translateY(8px)}
+.rt tr.hid td{border-color:transparent}
+#lnext small{font-weight:600;opacity:.7;margin-left:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -329,11 +333,18 @@ l1(){return lesson('l1')},l2(){return lesson('l2')},l3(){return lesson('l3')},
 end(){const o=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s),max=Math.max(1,o[0].s);return `${head('And the winners are…','','')}
 <div class="podium">${o.map((t,r)=>`<div class="pod" style="--tc:${t.c}"><span class="nm">${r===0?'🏆 ':''}${esc(t.n)}</span><div class="blk" style="height:${Math.max(18,t.s/max*42)}vh;animation-delay:${(o.length-r)*.25}s">${t.s}</div></div>`).join('')}</div>
 <div class="cans"><span>✓ I can read big prices.</span><span>✓ I can compare prices.</span><span>✓ I can say dates.</span><span>✓ I can use since and for.</span><span>✓ I can talk about what I bought.</span></div>`}};
+const RV='.les .rt tr:not(:first-child),.les .col,.les .card>p,.lines li';
+function applyReveal(announce){if(!LES[S.scr])return;const it=[...document.querySelectorAll(RV)],n=it.length;V.shown=Math.min(V.shown||0,n);
+it.forEach((e,i)=>{const h=i>=V.shown;e.classList.toggle('hid',h);if(h)e.setAttribute('aria-hidden','true');else e.removeAttribute('aria-hidden')});
+const b=$('#lnext');if(b)b.innerHTML=V.shown<n?`Show next ▶<small>${V.shown}/${n}</small>`:'Next step ▶';const a=$('#lall');if(a)a.hidden=!n||V.shown>=n;
+if(announce&&V.shown>0)say(it[V.shown-1].textContent.replace(/\s+/g,' ').trim())}
+function lessonNext(){const n=document.querySelectorAll(RV).length;if((V.shown||0)<n){V.shown=(V.shown||0)+1;applyReveal(true)}else if((V.phase||0)<2){V.phase=(V.phase||0)+1;V.shown=0;V.showAns=false;render()}}
+function lessonBack(){if((V.shown||0)>0){V.shown--;applyReveal()}else if((V.phase||0)>0){V.phase--;V.shown=999;V.showAns=false;render()}}
 function lesson(k){const L=LES[k],p=V.phase||0,key=k+'-fix',hasSay=L.lines.some(x=>x[1]);let body;
 if(p===0)body=`<div class="les"><div class="card">${L.rule}</div><div class="card">${L.side}</div></div><p class="frame">The teacher says it. <b>Everyone repeats.</b></p>`;
 else if(p===1)body=`<div class="card"><h3>${L.how}</h3><ol class="lines">${L.lines.map(([t,s])=>`<li>${t}${s&&V.showAns?`<span class="sa">“${s}”</span>`:''}</li>`).join('')}</ol></div>`;
 else body=`<div class="card"><h3>Find the mistake. Fix it with your team!</h3><p class="wrong ${V.showAns?'x':''}">${L.wrong}</p>${V.showAns?`<p class="fix">${L.fix}</p>`:''}</div>${V.showAns?who(key,1):'<p class="frame">First team to fix it gets <b>1 point</b>.</p>'}`;
-const ctrl=`${p>0?`<button class="ghost" data-st="${p-1}">◀ Back</button>`:''}${p===1&&hasSay&&!V.showAns?'<button class="ghost" id="ans">Show how to say them</button>':''}${p===2&&!V.showAns?'<button class="ghost" id="ans">Show the fix</button>':''}${p<2?`<button class="go" data-st="${p+1}">Next ▶</button>`:`<button class="go" data-go="${L.next}">Start ${L.nextL} ▶</button>`}`;
+const ctrl=`${p>0?`<button class="ghost" data-st="${p-1}">◀ Back</button>`:''}${p===1&&hasSay&&!V.showAns?'<button class="ghost" id="ans">Show how to say them</button>':''}${p===2&&!V.showAns?'<button class="ghost" id="ans">Show the fix</button>':''}${p<2?`<button class="ghost" id="lall">Show all</button><button class="go" id="lnext">Next ▶</button>`:`<button class="go" data-go="${L.next}">Start ${L.nextL} ▶</button>`}`;
 return `${head('Mini lesson · '+L.t,'Then: '+L.nextL,'About 2 minutes')}<div class="lesson"><div class="steps">${STEPS.map((s,i)=>`<button data-st="${i}" class="${p===i?'on':''}" ${p===i?'aria-current="step"':''}>${i+1} · ${s}</button>`).join('')}</div>${body}<div class="ctrl">${ctrl}</div></div>`}
 function chCard(c,t){return `<div class="card" style="--tc:${t.c}"><span class="turn">${esc(t.n)} · ${esc(c.seg)}</span><h3>${c.q}</h3>${c.body||''}<p class="ans ${V.showAns?'on':''}" ${V.showAns?'':'aria-hidden="true"'}>${c.a}</p>
 <div class="ctrl">${c.free||V.showAns?'':`<button class="ghost" id="cans">Show answer</button>`}<button class="go" id="ok">${c.free?'Take the point':'✓ Right'} (+${c.p})</button>${c.free?'':'<button class="ghost" id="pass">✗ Next team tries</button>'}</div></div>`}
@@ -348,9 +359,9 @@ case 5:return {q:'Ask the teacher a “How long” question!',body:`<p class="hi
 case 6:{const[x,a]=pick(CHG);return {q:'Change since to for. Today is December 10th, 2026.',body:`<p class="big" style="font-size:clamp(28px,2.6vw,52px)">${esc(x)}</p>`,a:esc(a),p:2}}
 default:return {q:'Free point! 🎉',body:'<p class="hint">Lucky spin. Take a point!</p>',a:'',p:1,free:1};}}
 function render(){const a=document.activeElement,had=a&&a!==document.body&&!a.matches('input');let sig=null;if(had){sig=a.id?'#'+CSS.escape(a.id):[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('')||null}
-tabs();score();$('#stage').innerHTML=views[S.scr]();if(S.scr==='setup')credits();
+tabs();score();$('#stage').innerHTML=views[S.scr]();if(S.scr==='setup')credits();applyReveal();
 if(had){const n=sig&&document.querySelector(sig);if(n&&!n.disabled)n.focus({preventScroll:true});else{const h=$('#stage h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}}
-function go(k){S.scr=k;V={...V,rev:false,phase:0,showAns:false,ch:null,win:false,confirm:false};save();render();scrollTo(0,0)}
+function go(k){S.scr=k;V={...V,rev:false,phase:0,shown:0,showAns:false,ch:null,win:false,confirm:false};save();render();scrollTo(0,0)}
 let CR=null;function credits(){const el=$('#credits');if(!el)return;if(CR){el.innerHTML=CR;return}fetch('img/credits.json').then(r=>r.json()).then(a=>{CR=a.map(c=>`<div>${esc(c.key)}: <a href="${esc(c.page)}">${esc(c.title)}</a>${c.artist?' by '+esc(c.artist):''} · ${esc(c.license)}</div>`).join('');const e=$('#credits');if(e)e.innerHTML=CR}).catch(()=>{el.textContent='Openly licensed photos via Openverse.'})}
 function countUp(to){const el=$('#cu');if(!el)return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-k,3);el.textContent='about $'+Math.round(to*e).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function reveal(){if(V.rev)return;V.rev=true;tone('ding');render();if(S.scr==='r1'){const it=R1[S.i.r1];say(`The real price is ${it.real}. It is ${it.dir==='more'?'more expensive':'cheaper'}.`)}else if(S.scr==='r2')say(`The real price is about $${R2[S.i.r2].real}.`);else if(S.scr==='r3')say(`It changed in ${R3[S.i.r3].year}.`);if(S.scr==='r2')countUp(R2[S.i.r2].real)}
@@ -360,12 +371,14 @@ if(d.go){go(d.go);return}
 if(d.pt){addPts(+d.pt,+d.d);return}
 if(d.aw){award(d.aw,+d.ti,+d.p);return}
 if(d.mv){move(+d.mv);return}
-if(d.st!=null){V.phase=+d.st;V.showAns=false;render();return}
+if(d.st!=null){V.phase=+d.st;V.shown=0;V.showAns=false;render();return}
 if(d.tc){if(+d.tc>0&&S.teams.length<6){const i=S.teams.length;S.teams.push({n:'Team '+(i+1),s:0,c:COLORS[i]})}else if(+d.tc<0&&S.teams.length>2)S.teams.pop();S.sel=Math.min(S.sel,S.teams.length-1);S.turn=Math.min(S.turn,S.teams.length-1);save();render();return}
 if(d.it){const c=S.carts[S.sel]=S.carts[S.sel]||[],k=+d.it,j=c.indexOf(k);j<0?c.push(k):c.splice(j,1);V.win=false;save();render();return}
 if(d.sel){S.sel=+d.sel;save();render();return}
 switch(b.id){
 case 'rev':reveal();break;
+case 'lnext':lessonNext();break;
+case 'lall':V.shown=999;applyReveal();break;
 case 'ph':V.phase=1;V.showAns=false;render();break;
 case 'ans':case 'cans':{V.showAns=true;tone('ding');render();const e=$('.fix')||$('.card .ans');say(e?e.textContent:'Answers shown.');break}
 case 'win':V.win=true;tone('win');render();break;
@@ -383,7 +396,7 @@ case 'fs':try{document.fullscreenElement?document.exitFullscreen():document.docu
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.tn!=null){S.teams[+d.tn].n=e.target.value||('Team '+(+d.tn+1));save();score()}
 if(d.bid!=null){const k='r2-'+S.i.r2;(S.bids[k]=S.bids[k]||{})[+d.bid]=e.target.value===''?null:parseFloat(e.target.value);save()}
 if(d.yr!=null){const k='r3-'+S.i.r3;(S.yrs[k]=S.yrs[k]||{})[+d.yr]=e.target.value===''?null:parseInt(e.target.value,10);save()}});
-document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key===' '&&e.target.matches('button'))return;if(LES[S.scr]&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const p=Math.max(0,Math.min(2,(V.phase||0)+(e.key==='ArrowRight'?1:-1)));if(p!==V.phase){V.phase=p;V.showAns=false;render()}}else if(e.key==='ArrowRight')move(1);else if(e.key==='ArrowLeft')move(-1);else if((e.key===' '||e.key==='r')&&['r1','r2','r3'].includes(S.scr)&&!V.rev){e.preventDefault();reveal()}});
+document.addEventListener('keydown',e=>{const tg=e.target.matches?e.target:document.body;if(tg.matches('input'))return;if(e.key===' '&&tg.matches('button'))return;if(LES[S.scr]&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){if(e.key==='ArrowRight'){if((V.phase||0)<2)lessonNext()}else lessonBack()}else if(e.key==='ArrowRight')move(1);else if(e.key==='ArrowLeft')move(-1);else if((e.key===' '||e.key==='r')&&['r1','r2','r3'].includes(S.scr)&&!V.rev){e.preventDefault();reveal()}});
 render();
 }
 </script>
