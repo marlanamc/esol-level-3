@@ -42,6 +42,10 @@
     {
       "source": "/fy26",
       "destination": "/index-fy26.html"
+    },
+    {
+      "source": "/price-game",
+      "destination": "/activities/games/price-game/index.html"
     }
   ],
   "headers": [
@@ -77,9 +81,3 @@
     }
   ]
 }
-
-
-
-
-
-

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Price Game</title>
+<meta name="claude:search" content="A classroom game show for adult English learners, projected on a screen. Short mini lessons on saying prices, cheaper / more expensive than, and for / since come before the rounds. Teams guess real prices from photos in five rounds: Closest Bid, Higher or Lower, Time Machine, Spin the Wheel, and a $100 Showcase, with a live scoreboard, price-tag reveals, and a spinning prize wheel, like a TV price-guessing show.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a loud, warm TV game show for a night class; big, clear, never childish.
+   IDEA: a price tag. Every answer is a paper tag that flips over to show the real price.
+   PICTURE: a big real photo of the product on a lit stage, with the tag hanging beside it.
+   COLOUR and TYPE: the class deck's colours: ink stage, cream cards, orange tags, blue and red for more and less; Lexend everywhere.
+   LAYOUT: top bar with rounds, the stage in the middle, the scoreboard along the bottom; sized for a projector. */
+:root{--ink:#1f2340;--ink2:#2e3358;--ink3:#3b4170;--paper:#faf6ee;--paper2:#efe6d4;--blue:#2b74c4;--blue2:#7fb2ea;--orange:#f2a33a;--red:#b3372b;--red2:#f08a7e;--soft:#454a6b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#353b6b 0%,var(--ink) 60%);color:var(--paper);font:clamp(16px,1.15vw,22px)/1.4 Lexend,Arial,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:.55em 1.1em;font-weight:700;min-height:44px;background:var(--paper2);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--orange);outline-offset:2px}
+button.go{background:var(--orange);color:var(--ink)}
+button.ghost{background:transparent;color:var(--paper);border:2px solid var(--ink3)}
+button:disabled{opacity:.4;cursor:default}
+.bar{display:flex;align-items:center;gap:14px;padding:10px max(2vw,12px);background:#171a33;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.35em;display:flex;align-items:center;gap:10px;margin-right:auto;white-space:nowrap}
+.logo i{display:inline-block;width:30px;height:22px;background:var(--orange);border-radius:4px 10px 10px 4px;position:relative;transform:rotate(-12deg)}
+.logo i:after{content:"";position:absolute;left:5px;top:8px;width:6px;height:6px;border-radius:9px;background:#171a33}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{background:transparent;color:#c9c6d8;padding:.4em .8em;min-height:44px;font-weight:600}
+.tabs button.on{background:var(--paper);color:var(--ink)}
+main{flex:1;display:flex;flex-direction:column;padding:clamp(14px,2vw,36px) max(2.5vw,14px);gap:18px}
+.rhead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.rhead h1{margin:0;font-size:clamp(28px,2.6vw,52px);line-height:1.05}
+.rhead .cnt{color:var(--orange);font-weight:700}
+.rhead .how{color:#c9c6d8;margin-left:auto}
+.play{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,2.5vw,48px);align-items:center}
+.photo{margin:0;border-radius:24px;overflow:hidden;background:#111;box-shadow:0 30px 60px #0008;height:min(calc(100vh - 230px),40vw);min-height:260px;position:relative;border:6px solid var(--paper)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .bonus{position:absolute;top:14px;left:14px;background:var(--orange);color:var(--ink);font-weight:800;border-radius:99px;padding:4px 16px}
+.info{display:flex;flex-direction:column;gap:12px}
+.info h2{margin:0;font-size:clamp(32px,3.4vw,72px);line-height:1.05}
+.info .det{margin:0;color:#c9c6d8;font-size:1.2em}
+.q{margin:0;font-size:1.3em;font-weight:600}
+.tags{display:flex;gap:22px;align-items:stretch;flex-wrap:wrap}
+.tag{position:relative;background:var(--paper);color:var(--ink);border-radius:12px 30px 30px 12px;padding:14px 34px 14px 48px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 12px 24px #0006}
+.tag:before{content:"";position:absolute;left:16px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:9px;background:var(--ink);box-shadow:0 0 0 3px var(--paper2)}
+.tag .l{font-size:.85em;font-weight:600;color:var(--soft)}
+.tag .a{font-size:clamp(36px,3.6vw,76px);font-weight:800;line-height:1.05;white-space:nowrap}
+.tag.real{background:var(--orange)}
+.tag.real .l{color:var(--ink)}
+.flip{perspective:1200px}
+.flip .tag{transform:rotateY(90deg);opacity:0;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+.flip.on .tag{transform:none;opacity:1}
+.stamp{font-weight:800;font-size:clamp(28px,2.6vw,52px);border:5px solid currentColor;border-radius:14px;padding:0 18px;transform:rotate(-8deg);align-self:center;opacity:0;transition:opacity .3s .5s}
+.on .stamp,.stamp.on{opacity:1}
+.more{color:var(--blue2)}.less{color:var(--red2)}
+.say{font-size:1.25em;font-weight:700;color:var(--orange);margin:0;opacity:0;transition:opacity .3s .7s}
+.on .say,.say.on{opacity:1}
+.frame{background:var(--ink2);border-left:8px solid var(--orange);border-radius:12px;padding:12px 20px;font-size:1.2em;margin:0}
+.frame b{color:var(--orange)}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.who{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.who span{color:#c9c6d8;margin-right:4px}
+.who button{background:var(--ink2);color:var(--paper);border:3px solid var(--tc);padding:.35em .9em}
+.who button.got{background:var(--tc);color:#fff}
+.who button.best{box-shadow:0 0 0 4px var(--orange)}
+.bids{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bid{background:var(--ink2);border-radius:14px;padding:10px 12px;border-top:6px solid var(--tc);display:flex;flex-direction:column;gap:6px}
+.bid label{font-weight:700;font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bid input{width:100%;font-size:1.4em;font-weight:700;border-radius:10px;border:0;padding:6px 10px;background:var(--paper);color:var(--ink);min-height:48px}
+.bid.win{background:var(--tc)}
+.bid .note{font-size:.85em;font-weight:600;min-height:1.2em}
+.tm{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.tm .arrow{font-size:2.5em;color:var(--orange);font-weight:800}
+.timeline{position:relative;height:70px;margin:6px 10px}
+.timeline .ln{position:absolute;left:0;right:0;top:30px;height:8px;border-radius:9px;background:var(--ink3)}
+.timeline .fill{position:absolute;right:0;top:30px;height:8px;border-radius:9px;background:var(--orange);width:0;transition:width 1.4s ease-out}
+.timeline .yr{position:absolute;top:44px;font-size:.85em;color:#c9c6d8;transform:translateX(-50%)}
+.timeline .dot{position:absolute;top:22px;width:24px;height:24px;border-radius:99px;background:var(--orange);border:4px solid var(--paper);transform:translateX(-50%);opacity:0;transition:opacity .3s 1.2s}
+.on .timeline .dot{opacity:1}
+.sent{display:flex;flex-direction:column;gap:10px}
+.sent p{margin:0}
+.blank{display:inline-block;min-width:5.5em;border-bottom:4px solid var(--paper);color:transparent;transition:color .3s}
+.on .blank{color:var(--orange);border-color:transparent}
+.wheelwrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,56px);align-items:center}
+.wheel{position:relative;width:min(100%,62vh);aspect-ratio:1;margin:auto}
+.wheel svg{width:100%;height:100%;transition:transform 4.2s cubic-bezier(.12,.75,.12,1);filter:drop-shadow(0 20px 40px #0009)}
+.wheel .pin{position:absolute;top:-6px;left:50%;width:0;height:0;margin-left:-22px;border:22px solid transparent;border-top:44px solid var(--orange);filter:drop-shadow(0 4px 4px #0008)}
+.wheel .hub{position:absolute;inset:41%;border-radius:99px;background:var(--paper);color:var(--ink);font-weight:800;display:grid;place-items:center;box-shadow:0 6px 18px #0008;min-height:0;padding:0;font-size:1.1em}
+.card{background:var(--paper);color:var(--ink);border-radius:24px;padding:clamp(18px,2vw,36px);display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 48px #0007}
+.card h3{margin:0;font-size:clamp(26px,2.2vw,44px);line-height:1.1}
+.card .turn{font-weight:800;color:#fff;background:var(--tc);border-radius:99px;padding:4px 16px;align-self:flex-start}
+.card .big{font-size:clamp(40px,4.4vw,92px);font-weight:800;line-height:1.05;margin:0}
+.card .ans{margin:0;font-size:1.3em;font-weight:700;color:var(--blue);opacity:0;transition:opacity .3s}
+.card .ans.on{opacity:1}
+.card .hint{margin:0;color:var(--soft)}
+.card img{width:100%;max-height:26vh;object-fit:cover;border-radius:14px}
+.card .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card .pair figure{margin:0;display:flex;flex-direction:column;gap:4px;font-weight:700}
+.card .pair img{max-height:20vh}
+.card button.ghost{color:var(--ink);border-color:var(--paper2)}
+.shop{flex:1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(14px,2vw,32px)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-content:start}
+.it{background:var(--paper);color:var(--ink);border-radius:16px;padding:0;overflow:hidden;display:flex;flex-direction:column;text-align:left;position:relative;min-height:0;transition:transform .15s}
+.it:active{transform:scale(.97)}
+.it img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.it .n{padding:6px 10px 0;font-weight:600;font-size:.95em;line-height:1.2}
+.it .p{padding:0 10px 8px;font-weight:800;font-size:1.3em}
+.it.in{box-shadow:0 0 0 6px var(--tc)}
+.it .dots{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+.it .dots i{width:18px;height:18px;border-radius:99px;border:2px solid #fff}
+.carts{display:flex;flex-direction:column;gap:10px}
+.cart{background:var(--ink2);border-radius:16px;padding:10px 14px;border:3px solid transparent;text-align:left;color:var(--paper);display:flex;flex-direction:column;gap:6px}
+.cart.sel{border-color:var(--tc)}
+.cart .top{display:flex;justify-content:space-between;font-weight:700;gap:8px}
+.cart .top b{white-space:nowrap}
+.meter{height:14px;border-radius:9px;background:var(--ink3);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--tc);transition:width .3s}
+.cart.over .meter i{background:var(--red2)}
+.cart .lst{font-size:.85em;color:#c9c6d8;min-height:1.2em}
+.cart.win{background:var(--tc)}
+.cart.win .lst{color:#fff}
+.score{display:flex;gap:10px;padding:10px max(2vw,12px);background:#171a33;flex-wrap:wrap}
+.chip{flex:1 1 150px;display:flex;align-items:center;gap:8px;background:var(--ink2);border-radius:16px;padding:6px 8px 6px 14px;border-left:10px solid var(--tc)}
+.chip.turn{box-shadow:0 0 0 3px var(--orange)}
+.chip .nm{font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .pt{font-weight:800;font-size:1.7em;min-width:1.6em;text-align:center}
+.chip .pt.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.5);color:var(--orange)}}
+.chip button{min-height:44px;padding:0 .6em;background:var(--ink3);color:var(--paper)}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,56px);align-items:start}
+.setup h2{margin:0 0 10px;font-size:1.5em}
+.teams{display:flex;flex-direction:column;gap:10px}
+.teams label{display:flex;gap:10px;align-items:center}
+.teams label i{width:28px;height:28px;border-radius:99px;background:var(--tc);flex:none}
+.teams input{flex:1;border-radius:12px;border:0;background:var(--paper);color:var(--ink);padding:10px 14px;font-size:1.1em;font-weight:600;min-height:48px}
+.jobs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.job{background:var(--ink2);border-radius:16px;padding:12px 16px}
+.job b{display:block;font-size:1.15em;color:var(--orange)}
+.plan{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.goal{background:var(--orange);color:var(--ink);border-radius:16px;padding:12px 20px;font-weight:700;font-size:1.2em}
+details{color:#c9c6d8;font-size:.8em}
+details a{color:var(--blue2)}
+.podium{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,2vw,30px)}
+.pod{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(220px,18vw)}
+.pod .blk{width:100%;background:var(--tc);border-radius:18px 18px 0 0;display:grid;place-items:center;font-size:clamp(36px,4vw,80px);font-weight:800;color:#fff;animation:grow 1s ease-out both}
+.pod .nm{font-weight:700;text-align:center}
+@keyframes grow{from{transform:scaleY(0);transform-origin:bottom}}
+.cans{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.cans span{background:var(--ink2);border-radius:99px;padding:8px 18px;font-weight:600}
+.toast{position:fixed;left:50%;top:18%;transform:translate(-50%,0);background:var(--orange);color:var(--ink);font-weight:800;font-size:clamp(28px,3vw,60px);padding:14px 36px;border-radius:20px;box-shadow:0 20px 40px #0009;pointer-events:none;animation:toast 1.6s both}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,30px) scale(.8)}15%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.tabs button.lt{color:var(--orange);font-size:.9em}
+.tabs button.lt.on{background:var(--orange);color:var(--ink)}
+.lesson{flex:1;display:flex;flex-direction:column;gap:16px}
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.steps button{background:var(--ink2);color:#c9c6d8;min-height:40px}
+.steps button.on{background:var(--orange);color:var(--ink)}
+.les{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,2.5vw,48px);align-items:stretch}
+.rt{border-collapse:collapse;width:100%;font-size:1.2em}
+.rt th{text-align:left;color:var(--soft);font-size:.75em;font-weight:600;padding:0 12px 6px}
+.rt td{padding:8px 12px;border-top:2px solid var(--paper2);vertical-align:top;font-weight:600}
+.rt td:first-child{font-weight:800;font-size:1.35em;white-space:nowrap;color:var(--blue)}
+.rt small{display:block;color:var(--soft);font-size:.75em;font-weight:400}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.col{background:var(--paper2);border-radius:16px;padding:14px 18px}
+.col h4{margin:0 0 8px;font-size:1.05em;color:var(--soft)}
+.col p{margin:0;font-size:clamp(22px,2vw,40px);font-weight:700;line-height:1.35}
+.hl{color:var(--blue)}.hr{color:var(--red)}
+.ex{margin:0;font-size:1.3em;font-weight:600}
+.no{margin:0;font-weight:700;color:var(--red);font-size:1.15em}
+.lines{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:10px;font-size:clamp(22px,2vw,40px);font-weight:600}
+.sa{display:block;color:var(--blue);font-size:.75em;font-weight:700}
+.wrong,.fix{margin:0;font-size:clamp(28px,2.8vw,56px);font-weight:800;line-height:1.2}
+.wrong.x{text-decoration:line-through;text-decoration-color:var(--red);color:var(--soft)}
+@media(max-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.play,.wheelwrap,.shop,.setup,.les{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rhead .how{margin-left:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="logo"><i></i>The Price Game</div>
+  <nav class="tabs" id="tabs"></nav>
+  <button class="ghost" id="snd" aria-pressed="true">Sound on</button>
+  <button class="ghost" id="fs">Full screen</button>
+</header>
+<main id="stage"><p>Loading the game…</p></main>
+<footer class="score" id="score" aria-label="Scoreboard"></footer>
+<div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
+<script>
+{
+const COLORS=['#c2410c','#2b74c4','#2b8a3e','#9c36b5','#c2255c','#0b7285'];
+const R1=[
+ {img:'coffee',n:'A medium hot coffee',d:"at Dunkin'",anchor:'$5.00',real:'about $3',dir:'less',say:'three dollars'},
+ {img:'milk',n:'A gallon of milk',d:'at the supermarket',anchor:'$2.50',real:'about $4.50',dir:'more',say:'four fifty'},
+ {img:'movie',n:'A movie ticket',d:'one adult, at night, in Boston',anchor:'$11',real:'about $17',dir:'more',say:'seventeen dollars'},
+ {img:'tpass',n:'A monthly T pass',d:'MBTA LinkPass: bus + subway',anchor:'$120',real:'$90',dir:'less',say:'ninety dollars'},
+ {img:'iphone',n:'A new iPhone 17',d:'the basic one',anchor:'$1,200',real:'$799',dir:'less',say:'seven ninety-nine'},
+ {img:'rent',n:'Rent for a 1-bedroom',d:'in Boston, every month',anchor:'$1,900',real:'about $3,000',dir:'more',say:'three thousand dollars'},
+ {img:'corolla',n:'A new Toyota Corolla',d:'the basic car',anchor:'$35,000',real:'about $23,000',dir:'less',say:'twenty-three thousand dollars'},
+ {img:'house',n:'A house in Massachusetts',d:'the middle price',anchor:'$400,000',real:'about $650,000',dir:'more',say:'six hundred fifty thousand dollars'},
+ {img:'bananas',n:'A bunch of bananas',d:'about 6 bananas',anchor:'$4',real:'about $2',dir:'less',say:'two dollars',bonus:1},
+ {img:'haircut',n:"A men's haircut",d:'at a barbershop in Boston',anchor:'$15',real:'about $30',dir:'more',say:'thirty dollars',bonus:1},
+ {img:'rice',n:'A big bag of rice',d:'20 pounds',anchor:'$40',real:'about $20',dir:'less',say:'twenty dollars',bonus:1}];
+const R2=[
+ {img:'eggs',n:'A dozen eggs',d:'12 eggs, at the supermarket',real:4,say:'four dollars'},
+ {img:'pizza',n:'A large cheese pizza',d:'from a pizza place, to go',real:18,say:'eighteen dollars'},
+ {img:'coat',n:'A winter coat',d:'at Walmart or Target',real:50,say:'fifty dollars'},
+ {img:'tv',n:'A big TV',d:'65 inches, on sale',real:450,say:'four hundred fifty dollars'},
+ {img:'bike',n:'A bicycle',d:'for an adult, at Walmart',real:200,say:'two hundred dollars',bonus:1},
+ {img:'roses',n:'A dozen red roses',d:'from a flower shop',real:30,say:'thirty dollars',bonus:1}];
+const R3=[
+ {img:'subway',n:'A subway ride in Boston',d:'MBTA, with a CharlieCard',then:'$2.25',now:'$2.40',year:2019,thing:'The subway fare',forTxt:'seven years'},
+ {img:'statehouse',n:'Minimum wage in Massachusetts',d:'for one hour of work',then:'$14.25',now:'$15.00',year:2023,thing:'The Massachusetts minimum wage',forTxt:'three years'},
+ {img:'capitol',n:'The U.S. minimum wage',d:'the federal law, for one hour',then:'$6.55',now:'$7.25',year:2009,thing:'The federal minimum wage',forTxt:'seventeen years'},
+ {img:'phone',n:'Your turn: your things!',d:'Talk in your team. The captain tells the class.',personal:1}];
+const SHOP=[
+ {img:'gloves',n:'Winter gloves',p:12.99},{img:'scarf',n:'A warm scarf',p:18.50},{img:'toycar',n:'A toy truck',p:24.99},
+ {img:'headphones',n:'Headphones',p:39.99},{img:'cake',n:'A chocolate cake',p:27.00},{img:'perfume',n:'Perfume',p:54.00},
+ {img:'ball',n:'A soccer ball',p:21.49},{img:'boardgame',n:'A board game',p:32.99},{img:'socks',n:'Warm socks, 3 pairs',p:9.99},
+ {img:'slippers',n:'Slippers',p:19.99},{img:'teddy',n:'A teddy bear',p:15.75},{img:'mug',n:'A coffee mug',p:8.49}];
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ORD=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth','twenty-first','twenty-second','twenty-third','twenty-fourth','twenty-fifth','twenty-sixth','twenty-seventh','twenty-eighth'];
+const PRICES=[['$14.99','fourteen ninety-nine'],['$1,250','one thousand two hundred fifty dollars'],['$13.30','thirteen thirty'],['$30.13','thirty dollars and thirteen cents'],['$650,000','six hundred fifty thousand dollars'],['$19.75','nineteen seventy-five'],['$15,500','fifteen thousand five hundred dollars'],['$2,999','two thousand nine hundred ninety-nine dollars'],['$80.60','eighty sixty (eighty dollars and sixty cents)'],['$40,000','forty thousand dollars'],['$118','one hundred eighteen dollars'],['$7.25','seven twenty-five']];
+const FS=[['2019','since'],['three years','for'],['Monday','since'],['a long time','for'],['last summer','since'],['ten minutes','for'],['I was 20','since'],['six months','for'],['January 1st','since'],['two weeks','for']];
+const CHG=[['I have lived here since 2020.','I have lived here for six years.'],['She has worked there since 2023.','She has worked there for three years.'],['We have studied English since September.','We have studied English for three months.'],['He has had his car since 2016.','He has had his car for ten years.'],['I have known her since 2006.','I have known her for twenty years.'],['They have been in Boston since December 1st.','They have been in Boston for ten days.']];
+const SEG=[['Say the date','#2b74c4'],['Read the price','#f2a33a'],['For or since?','#b3372b'],['How much…?','#2f9e44'],['Costs more?','#9c36b5'],['How long…?','#0c8599'],['Since ➜ for ×2','#1f2340'],['Free point!','#c2255c']];
+const ROUNDS=[['setup','Start'],['l1','Prices'],['r2','1 Closest Bid'],['l2','Compare'],['r1','2 Higher or Lower'],['l3','For/since'],['r3','3 Time Machine'],['r4','4 Spin'],['r5','5 Showcase'],['end','Winners']];
+const STEPS=['Listen and repeat','Read to your group','Fix the mistake'];
+const LES={
+l1:{t:'Prices',next:'r2',nextL:'Round 1 · Closest Bid',
+ rule:'<table class="rt"><tr><th>You see</th><th>You say</th></tr>'+[['$8.50','eight fifty<small>or eight dollars and fifty cents</small>'],['$8.05','eight oh five'],['$14.99','fourteen ninety-nine'],['$799','seven ninety-nine<small>or seven hundred ninety-nine dollars</small>'],['$23,000','twenty-three <b class="hl">thousand</b> dollars'],['$650,000','six hundred fifty <b class="hl">thousand</b> dollars']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')+'</table>',
+ side:'<h3>The rule</h3><p class="ex">The dot <b class="hl">.</b> splits dollars and cents. Say <b class="hl">two numbers</b>.</p><p class="ex">$8<b class="hl">.</b>50 → eight · fifty</p><p class="ex">The comma <b class="hl">,</b> means <b class="hl">thousand</b>.</p><p class="ex">$23<b class="hl">,</b>000 → twenty-three thousand</p><p class="no">Don’t say: <s>eight point fifty</s></p>',
+ how:'One line each. Read it out loud to your group.',
+ lines:[['A coffee is $3.25.','three twenty-five'],['Eggs are $4.09.','four oh nine'],['A pizza is $18.75.','eighteen seventy-five'],['A TV is $1,450.','one thousand four hundred fifty dollars'],['A car is $23,000.','twenty-three thousand dollars']],
+ wrong:'$23,000 = “twenty-three hundred dollars”',fix:'$23,000 = “twenty-three <b class="hl">thousand</b> dollars”'},
+l2:{t:'Cheaper / more expensive',next:'r1',nextL:'Round 2 · Higher or Lower',
+ rule:'<div class="cols"><div class="col"><h4>Short word: add <b class="hl">-er</b></h4><p>cheap →<br>cheap<b class="hl">er</b> than</p></div><div class="col"><h4>Long word: add <b class="hl">more</b></h4><p>expensive →<br><b class="hl">more</b> expensive than</p></div></div>',
+ side:'<h3>Examples</h3><p class="ex">Coffee is <b class="hl">cheaper than</b> $5.</p><p class="ex">Rent is <b class="hl">more expensive than</b> $1,900.</p><p class="ex">A T pass is <b class="hl">cheaper than</b> $120.</p><p class="no">Don’t say: <s>more cheaper</s> · <s>cheaper that</s></p>',
+ how:'One line each. Read it out loud to your group.',
+ lines:[['Milk is more expensive than $2.50.'],['Bananas are cheaper than $4.'],['A haircut is more expensive than $15.'],['Rice is cheaper than $40.'],['A house is more expensive than a car.']],
+ wrong:'A big TV is expensiver than a bicycle.',fix:'A big TV is <b class="hl">more expensive than</b> a bicycle.'},
+l3:{t:'For / since',next:'r3',nextL:'Round 3 · Time Machine',
+ rule:'<div class="cols"><div class="col"><h4><b class="hl">since</b> + the start</h4><p>since 2019<br>since Monday<br>since I was 20</p></div><div class="col"><h4><b class="hr">for</b> + how long</h4><p>for seven years<br>for two weeks<br>for a long time</p></div></div>',
+ side:'<h3>have / has + V3</h3><p class="ex">The subway fare <b class="hl">has been</b> $2.40 <b class="hl">since</b> 2019.</p><p class="ex">The subway fare <b class="hl">has been</b> $2.40 <b class="hr">for</b> seven years.</p><p class="no">Don’t say: <s>I live here since 2019.</s></p>',
+ how:'Finish the sentence. Make it true for you!',
+ lines:[['I have lived in Boston <b class="hl">since</b> ___.'],['I have lived in Boston <b class="hr">for</b> ___ years.'],['I have had my phone <b class="hr">for</b> ___.'],['I have studied English <b class="hl">since</b> ___.'],['I have known my best friend <b class="hr">for</b> ___.']],
+ wrong:'I have lived here since three years.',fix:'I have lived here <b class="hr">for</b> three years.'}};
+const KEY='priceGame.v1';
+const fresh=()=>({teams:['Bargain Hunters','Big Spenders','Coupon Kings','Price Pros'].map((n,i)=>({n,s:0,c:COLORS[i]})),scr:'setup',i:{r1:0,r2:0,r3:0},aw:{},bids:{},yrs:{},carts:{},sel:0,turn:0});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+let V={rev:false,phase:0,spin:0,ch:null,showAns:false,win:null};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'$'+v.toFixed(2);
+const img=k=>`img/${k}.jpg`;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let snd=true,ac;
+function tone(type){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const seq=type==='win'?[523,659,784,1047]:type==='spin'?[1200]:[660,880];seq.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type==='spin'?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.11;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);const len=type==='spin'?.05:.35;g.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.05)})}catch(e){}}
+function say(t){const l=$('#live');if(!l)return;l.textContent='';setTimeout(()=>{l.textContent=t},60)}
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+function toast(t){say(t);const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
+function addPts(ti,p){S.teams[ti].s+=p;save();score(ti)}
+function award(key,ti,p){S.aw[key]=S.aw[key]||{};if(S.aw[key][ti]){addPts(ti,-S.aw[key][ti]);delete S.aw[key][ti]}else{S.aw[key][ti]=p;addPts(ti,p);tone('win');toast(`+${p} ${S.teams[ti].n}`)}render()}
+function who(key,p,best){const a=S.aw[key]||{};return `<div class="who"><span>Who gets ${p} point${p>1?'s':''}?</span>${S.teams.map((t,i)=>`<button style="--tc:${t.c}" class="${a[i]?'got':''} ${best&&best.includes(i)?'best':''}" aria-pressed="${a[i]?'true':'false'}" data-aw="${esc(key)}" data-ti="${i}" data-p="${p}">${a[i]?'✓ ':''}${esc(t.n)}</button>`).join('')}</div>`}
+function score(pop){const a=document.activeElement,f=a&&a.dataset&&a.dataset.pt!=null?`[data-pt="${a.dataset.pt}"][data-d="${a.dataset.d}"]`:null;$('#score').innerHTML=S.teams.map((t,i)=>`<div class="chip ${S.scr==='r4'&&S.turn===i?'turn':''}" style="--tc:${t.c}"><span class="nm">${esc(t.n)}</span><button data-pt="${i}" data-d="-1" aria-label="Minus one point for ${esc(t.n)}">−</button><span class="pt ${pop===i?'pop':''}">${t.s}</span><button data-pt="${i}" data-d="1" aria-label="Plus one point for ${esc(t.n)}">+</button></div>`).join('');if(f){const b=document.querySelector('#score '+f);if(b)b.focus({preventScroll:true})}}
+function tabs(){$('#tabs').innerHTML=ROUNDS.map(([k,l])=>`<button data-go="${k}" class="${S.scr===k?'on':''} ${LES[k]?'lt':''}" ${S.scr===k?'aria-current="page"':''}>${l}</button>`).join('')}
+function head(title,cnt,how){return `<div class="rhead"><h1>${title}</h1>${cnt?`<span class="cnt">${cnt}</span>`:''}<span class="how">${how||''}</span></div>`}
+function nav(list,r){const i=S.i[r];return `<button class="ghost" data-mv="-1" ${i===0?'disabled':''}>◀ Back</button><button class="ghost" data-mv="1" ${i===list.length-1?'disabled':''}>Next ▶</button>`}
+function counter(list,r){const main=list.filter(x=>!x.bonus).length,i=S.i[r];return list[i].bonus?`Bonus ${i-main+1} of ${list.length-main}`:`${i+1} of ${main}`}
+function closest(vals,target,noOver){let best=null,bd=Infinity;vals.forEach((v,i)=>{if(v==null||isNaN(v))return;if(noOver&&v>target)return;const d=Math.abs(target-v);if(d<bd-1e-9){bd=d;best=[i]}else if(Math.abs(d-bd)<1e-9)best.push(i)});return best}
+const views={
+setup(){return `${head('Welcome to The Price Game!','','Teams of 4 or 5 · mix the levels')}
+<div class="setup"><div><h2>Teams</h2><div class="teams">${S.teams.map((t,i)=>`<label style="--tc:${t.c}"><i></i><input data-tn="${i}" value="${esc(t.n)}" aria-label="Team ${i+1} name" maxlength="22"></label>`).join('')}</div>
+<div class="ctrl" style="margin-top:12px"><button class="ghost" data-tc="-1" ${S.teams.length<=2?'disabled':''}>− Team</button><button class="ghost" data-tc="1" ${S.teams.length>=6?'disabled':''}>+ Team</button><button class="ghost" id="reset">${V.confirm?'Tap again: reset scores':'New game'}</button></div>
+<h2 style="margin-top:22px">The game</h2><ul class="plan"><li><i>Mini lesson</i>: prices</li><li><b>Round 1 · Closest Bid</b>: We think it costs…</li><li><i>Mini lesson</i>: cheaper / more expensive</li><li><b>Round 2 · Higher or Lower</b>: It's cheaper than…</li><li><i>Mini lesson</i>: for / since</li><li><b>Round 3 · Time Machine</b>: since + for</li><li><b>Round 4 · Spin the Wheel</b>: mixed challenges</li><li><b>Round 5 · The $100 Showcase</b>: We bought…</li></ul><p style="color:#c9c6d8;margin:10px 0 0">Two classes? Scores stay saved on this computer. Next class, tap a tab to jump back in. Don't press New game.</p></div>
+<div><div class="goal">I can say prices, compare prices, and talk about how long.</div><h2 style="margin-top:22px">Team jobs: change every round!</h2>
+<div class="jobs"><div class="job"><b>Reader</b>Reads the price or question to the team.</div><div class="job"><b>Writer</b>Writes the team's answer.</div><div class="job"><b>Captain</b>Says the answer to the class in a full sentence.</div><div class="job"><b>Checker</b>Checks the English first.</div></div>
+<p style="margin-top:22px"><button class="go" data-go="l1">Start the first mini lesson ▶</button></p>
+<details><summary>Photo credits</summary><div id="credits">Loading…</div></details></div></div>`},
+r1(){const it=R1[S.i.r1],key='r1-'+S.i.r1;return `${head('Round 2 · Higher or Lower',counter(R1,'r1'),'1 point · everyone reads the price first')}
+<div class="play"><figure class="photo"><img src="${img(it.img)}" alt="${esc(it.n)}">${it.bonus?'<span class="bonus">Bonus</span>':''}</figure>
+<div class="info"><h2>${esc(it.n)}</h2><p class="det">${esc(it.d)}</p><p class="q">Is it cheaper or more expensive than…</p>
+<div class="tags flip ${V.rev?'on':''}"><div class="tag" style="transform:none;opacity:1"><span class="l">Read it!</span><span class="a">${it.anchor}</span></div><div class="tag real" ${V.rev?'':'aria-hidden="true"'}><span class="l">The real price</span><span class="a">${it.real}</span></div><span class="stamp ${it.dir}" ${V.rev?'':'aria-hidden="true"'}>${it.dir==='more'?'MORE EXPENSIVE ⬆':'CHEAPER ⬇'}</span></div>
+${V.rev?`<p class="say on">Say it together: “${esc(it.n)} is ${it.dir==='more'?'more expensive':'cheaper'} than ${it.anchor}. It's ${it.real.startsWith('about')?'about ':''}${esc(it.say)}.”</p>${who(key,1)}`:`<p class="frame">I think it's <b>cheaper than</b> ${it.anchor}. / I think it's <b>more expensive than</b> ${it.anchor}.</p>`}
+<div class="ctrl">${V.rev?'':'<button class="go" id="rev">Reveal the price</button>'}${nav(R1,'r1')}</div></div></div>`},
+r2(){const it=R2[S.i.r2],key='r2-'+S.i.r2,b=S.bids[key]||{};const best=V.rev?(closest(S.teams.map((_,i)=>b[i]),it.real,true)||closest(S.teams.map((_,i)=>b[i]),it.real,false)):null;
+return `${head('Round 1 · Closest Bid',counter(R2,'r2'),'2 points · closest without going over')}
+<div class="play"><figure class="photo"><img src="${img(it.img)}" alt="${esc(it.n)}">${it.bonus?'<span class="bonus">Bonus</span>':''}</figure>
+<div class="info"><h2>${esc(it.n)}</h2><p class="det">${esc(it.d)}</p>
+<p class="frame">Captain: “We think it costs <b>$___</b>.”</p>
+<div class="bids">${S.teams.map((t,i)=>{const v=b[i],over=V.rev&&v!=null&&v>it.real;return `<div class="bid ${best&&best.includes(i)?'win':''}" style="--tc:${t.c}"><label for="bid${i}">${esc(t.n)}</label><input id="bid${i}" type="number" inputmode="decimal" min="0" step="0.01" data-bid="${i}" value="${v??''}" ${V.rev?'disabled':''}><span class="note">${V.rev&&v!=null?(over?'Over!':best&&best.includes(i)?'Closest!':''):''}</span></div>`}).join('')}</div>
+<div class="tags flip ${V.rev?'on':''}"><div class="tag real" ${V.rev?'':'aria-hidden="true"'}><span class="l">The real price</span><span class="a" id="cu">about $${V.rev?it.real:0}</span></div><p class="say ${V.rev?'on':''}" style="align-self:center" ${V.rev?'':'aria-hidden="true"'}>“${esc(it.say)}”</p></div>
+${V.rev?who(key,2,best):''}
+<div class="ctrl">${V.rev?'':'<button class="go" id="rev">Reveal the price</button>'}${nav(R2,'r2')}</div></div></div>`},
+r3(){const it=R3[S.i.r3],key='r3-'+S.i.r3;
+if(it.personal)return `${head('Round 3 · Time Machine','Your turn','1 point for each good sentence')}
+<div class="play"><div class="card" style="--tc:var(--orange)"><h3>Something you own</h3><p class="hint">Your phone, your car, your coat, your TV… Tell your team:</p>
+<p class="big" style="font-size:clamp(28px,2.6vw,52px)">I have had my <u>phone</u> <span style="color:var(--blue)">for</span> two years.<br>It cost about <u>$300</u>.</p>
+<p class="hint">Then the captain tells the class about one person:</p><p class="big" style="font-size:clamp(26px,2.3vw,46px)">Ana <b style="color:var(--red)">has had</b> her phone <span style="color:var(--blue)">since</span> 2024. It cost about $300.</p></div>
+<div class="info">${who(key,1)}<p class="frame">Listen for <b>has had</b> (he/she) and <b>have had</b> (I/you/we).</p><div class="ctrl">${nav(R3,'r3')}</div></div></div>`;
+const y=S.yrs[key]||{},best=V.rev?closest(S.teams.map((_,i)=>y[i]),it.year,false):null,span=2026-2000,pos=yr=>Math.max(0,Math.min(100,(yr-2000)/span*100));
+return `${head('Round 3 · Time Machine',counter(R3.filter(x=>!x.personal),'r3'),V.phase?'1 point per correct sentence':'2 points · closest year')}
+<div class="play"><figure class="photo"><img src="${img(it.img)}" alt="${esc(it.n)}"></figure>
+<div class="info ${V.rev?'on':''}"><h2>${esc(it.n)}</h2><p class="det">${esc(it.d)}</p>
+<div class="tm"><div class="tag"><span class="l">Before</span><span class="a">${it.then}</span></div><span class="arrow">➜</span><div class="tag real"><span class="l">Now</span><span class="a">${it.now}</span></div></div>
+${V.phase===0?`<p class="q">When did it change to ${it.now}? Guess the year!</p>
+<div class="bids">${S.teams.map((t,i)=>`<div class="bid ${best&&best.includes(i)?'win':''}" style="--tc:${t.c}"><label for="yr${i}">${esc(t.n)}</label><input id="yr${i}" type="number" inputmode="numeric" min="1950" max="2026" data-yr="${i}" value="${y[i]??''}" ${V.rev?'disabled':''}></div>`).join('')}</div>
+<div class="timeline"><div class="ln"></div><div class="fill" style="width:${V.rev?100-pos(it.year):0}%"></div><div class="dot" style="left:${pos(it.year)}%"></div>${[2000,2005,2010,2015,2020,2026].map(v=>`<span class="yr" style="left:${pos(v)}%">${v}</span>`).join('')}</div>
+${V.rev?`<p class="say on">It changed in ${it.year}!</p>${who(key,2,best)}`:''}
+<div class="ctrl">${V.rev?'<button class="go" id="ph">Sentence challenge ▶</button>':'<button class="go" id="rev">Reveal the year</button>'}${nav(R3,'r3')}</div>`
+:`<div class="sent ${V.showAns?'on':''}"><p class="q">Write two sentences with your team:</p><p class="frame">${esc(it.thing)} has been ${it.now} <b>since</b> <span class="blank" ${V.showAns?'':'aria-hidden="true"'}>${it.year}</span>.</p><p class="frame">${esc(it.thing)} has been ${it.now} <b>for</b> <span class="blank" ${V.showAns?'':'aria-hidden="true"'}>${esc(it.forTxt)}</span>.</p></div>
+${V.showAns?who(key+'s',1):''}<div class="ctrl">${V.showAns?'':'<button class="go" id="ans">Show the answers</button>'}${nav(R3,'r3')}</div>`}</div></div>`},
+r4(){const t=S.teams[S.turn],c=V.ch;return `${head('Round 4 · Spin the Wheel','',`<b style="color:${t.c}">${esc(t.n)}</b>'s turn`)}
+<div class="wheelwrap"><div class="wheel"><div class="pin"></div><svg viewBox="-100 -100 200 200" style="transform:rotate(${V.spin}deg)" aria-label="Prize wheel with 8 challenges">${SEG.map(([l,col],i)=>{const a0=(i*45-90-22.5)*Math.PI/180,a1=((i+1)*45-90-22.5)*Math.PI/180;const m=(i*45-90)*Math.PI/180;return `<path d="M0 0L${98*Math.cos(a0)} ${98*Math.sin(a0)}A98 98 0 0 1 ${98*Math.cos(a1)} ${98*Math.sin(a1)}Z" fill="${col}" stroke="#faf6ee" stroke-width="1.5"/><text x="${60*Math.cos(m)}" y="${60*Math.sin(m)}" fill="${col==='#f2a33a'?'#1f2340':'#fff'}" font-size="7.5" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${(i*45-90)+((i*45-90)>90||(i*45-90)<-90?180:0)} ${60*Math.cos(m)} ${60*Math.sin(m)})" font-family="Lexend,Arial">${esc(l)}</text>`}).join('')}</svg><button class="hub" id="spin" ${V.spinning?'disabled':''}>SPIN</button></div>
+<div>${c?chCard(c,t):`<div class="card" style="--tc:${t.c}"><span class="turn">${esc(t.n)}</span><h3>Spin the wheel!</h3><p class="hint">The wheel picks your challenge. Answer right = points. Wrong = the next team can try.</p></div>`}</div></div>`},
+r5(){const tot=i=>(S.carts[i]||[]).reduce((s,k)=>s+SHOP[k].p,0);const best=V.win?closest(S.teams.map((_,i)=>(S.carts[i]||[]).length?tot(i):null),100,true):null;
+return `${head('Round 5 · The $100 Showcase','','Buy gifts for your family. Closest to $100 without going over = 3 points')}
+<div class="shop"><div class="grid">${SHOP.map((it,k)=>{const own=S.teams.map((t,i)=>(S.carts[i]||[]).includes(k)?t.c:null).filter(Boolean);return `<button aria-pressed="${(S.carts[S.sel]||[]).includes(k)}" class="it ${(S.carts[S.sel]||[]).includes(k)?'in':''}" style="--tc:${S.teams[S.sel].c}" data-it="${k}"><img src="${img(it.img)}" alt=""><span class="n">${esc(it.n)}</span><span class="p">${money(it.p)}</span><span class="dots">${own.map(c=>`<i style="background:${c}"></i>`).join('')}</span></button>`}).join('')}</div>
+<div class="carts"><p class="frame" style="font-size:1em">We bought <b>___</b>, <b>___</b>, and <b>___</b>. Together they cost <b>$___</b>. We have <b>$___</b> left.</p>
+${S.teams.map((t,i)=>{const v=tot(i),list=(S.carts[i]||[]).map(k=>SHOP[k].n).join(', ');return `<button class="cart ${S.sel===i?'sel':''} ${v>100?'over':''} ${best&&best.includes(i)?'win':''}" style="--tc:${t.c}" aria-pressed="${S.sel===i}" data-sel="${i}"><span class="top"><span>${esc(t.n)}</span><b>${money(v)}${v>100?' · Over!':v>0?` · $${(100-v).toFixed(2)} left`:''}</b></span><span class="meter"><i style="width:${Math.min(100,v)}%"></i></span><span class="lst">${esc(list||'Tap this team, then tap items')}</span></button>`}).join('')}
+${V.win?who('r5',3,best):'<div class="ctrl"><button class="go" id="win">Who wins?</button><button class="ghost" id="clr">Clear this cart</button></div>'}</div></div>`},
+l1(){return lesson('l1')},l2(){return lesson('l2')},l3(){return lesson('l3')},
+end(){const o=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s),max=Math.max(1,o[0].s);return `${head('And the winners are…','','')}
+<div class="podium">${o.map((t,r)=>`<div class="pod" style="--tc:${t.c}"><span class="nm">${r===0?'🏆 ':''}${esc(t.n)}</span><div class="blk" style="height:${Math.max(18,t.s/max*42)}vh;animation-delay:${(o.length-r)*.25}s">${t.s}</div></div>`).join('')}</div>
+<div class="cans"><span>✓ I can read big prices.</span><span>✓ I can compare prices.</span><span>✓ I can say dates.</span><span>✓ I can use since and for.</span><span>✓ I can talk about what I bought.</span></div>`}};
+function lesson(k){const L=LES[k],p=V.phase||0,key=k+'-fix',hasSay=L.lines.some(x=>x[1]);let body;
+if(p===0)body=`<div class="les"><div class="card">${L.rule}</div><div class="card">${L.side}</div></div><p class="frame">The teacher says it. <b>Everyone repeats.</b></p>`;
+else if(p===1)body=`<div class="card"><h3>${L.how}</h3><ol class="lines">${L.lines.map(([t,s])=>`<li>${t}${s&&V.showAns?`<span class="sa">“${s}”</span>`:''}</li>`).join('')}</ol></div>`;
+else body=`<div class="card"><h3>Find the mistake. Fix it with your team!</h3><p class="wrong ${V.showAns?'x':''}">${L.wrong}</p>${V.showAns?`<p class="fix">${L.fix}</p>`:''}</div>${V.showAns?who(key,1):'<p class="frame">First team to fix it gets <b>1 point</b>.</p>'}`;
+const ctrl=`${p>0?`<button class="ghost" data-st="${p-1}">◀ Back</button>`:''}${p===1&&hasSay&&!V.showAns?'<button class="ghost" id="ans">Show how to say them</button>':''}${p===2&&!V.showAns?'<button class="ghost" id="ans">Show the fix</button>':''}${p<2?`<button class="go" data-st="${p+1}">Next ▶</button>`:`<button class="go" data-go="${L.next}">Start ${L.nextL} ▶</button>`}`;
+return `${head('Mini lesson · '+L.t,'Then: '+L.nextL,'About 2 minutes')}<div class="lesson"><div class="steps">${STEPS.map((s,i)=>`<button data-st="${i}" class="${p===i?'on':''}" ${p===i?'aria-current="step"':''}>${i+1} · ${s}</button>`).join('')}</div>${body}<div class="ctrl">${ctrl}</div></div>`}
+function chCard(c,t){return `<div class="card" style="--tc:${t.c}"><span class="turn">${esc(t.n)} · ${esc(c.seg)}</span><h3>${c.q}</h3>${c.body||''}<p class="ans ${V.showAns?'on':''}" ${V.showAns?'':'aria-hidden="true"'}>${c.a}</p>
+<div class="ctrl">${c.free||V.showAns?'':`<button class="ghost" id="cans">Show answer</button>`}<button class="go" id="ok">${c.free?'Take the point':'✓ Right'} (+${c.p})</button>${c.free?'':'<button class="ghost" id="pass">✗ Next team tries</button>'}</div></div>`}
+function makeCh(seg){const other=S.teams[(S.turn+1)%S.teams.length].n,all=[...R1,...R2].filter(x=>x.real);
+switch(seg){
+case 0:{const m=Math.floor(Math.random()*12),d=Math.floor(Math.random()*28);return {q:'Say this date:',body:`<p class="big">${m+1}/${d+1}</p>`,a:`${MON[m]} ${ORD[d]}`,p:1}}
+case 1:{const[p,w]=pick(PRICES);return {q:'Read this price out loud:',body:`<p class="big">${p}</p>`,a:`“${w}”`,p:1}}
+case 2:{const[x,a]=pick(FS);return {q:'For or since?',body:`<p class="big">___ ${esc(x)}</p><p class="hint">Then make a sentence: I have lived here ___ ${esc(x)}.</p>`,a:`${a} ${esc(x)}`,p:1}}
+case 3:{const it=pick(SHOP);return {q:`Ask ${esc(other)} a question:`,body:`<img src="${img(it.img)}" alt=""><p class="hint">“How much is the ${esc(it.n.toLowerCase().replace(/^an? /,''))}?” &nbsp;They guess: “I think it's…”</p>`,a:`Real price: ${money(it.p)}`,p:1}}
+case 4:{let a=pick(all),b=pick(all);while(b===a)b=pick(all);const v=x=>x.real&&typeof x.real==='number'?x.real:parseFloat(String(x.real).replace(/[^0-9.]/g,''));const hi=v(a)>v(b)?a:b,lo=hi===a?b:a;return {q:'Which costs more? Say a sentence.',body:`<div class="pair">${[a,b].map(x=>`<figure><img src="${img(x.img)}" alt="">${esc(x.n)}</figure>`).join('')}</div>`,a:`${esc(hi.n)} is more expensive than ${esc(lo.n.charAt(0).toLowerCase()+lo.n.slice(1))}.`,p:1}}
+case 5:return {q:'Ask the teacher a “How long” question!',body:`<p class="hint">How long have you… lived in Boston? had your car? been a teacher? known…?</p>`,a:'How long have you + V3…? The teacher answers!',p:1};
+case 6:{const[x,a]=pick(CHG);return {q:'Change since to for. Today is December 10th, 2026.',body:`<p class="big" style="font-size:clamp(28px,2.6vw,52px)">${esc(x)}</p>`,a:esc(a),p:2}}
+default:return {q:'Free point! 🎉',body:'<p class="hint">Lucky spin. Take a point!</p>',a:'',p:1,free:1};}}
+function render(){const a=document.activeElement,had=a&&a!==document.body&&!a.matches('input');let sig=null;if(had){sig=a.id?'#'+CSS.escape(a.id):[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('')||null}
+tabs();score();$('#stage').innerHTML=views[S.scr]();if(S.scr==='setup')credits();
+if(had){const n=sig&&document.querySelector(sig);if(n&&!n.disabled)n.focus({preventScroll:true});else{const h=$('#stage h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}}
+function go(k){S.scr=k;V={...V,rev:false,phase:0,showAns:false,ch:null,win:false,confirm:false};save();render();scrollTo(0,0)}
+let CR=null;function credits(){const el=$('#credits');if(!el)return;if(CR){el.innerHTML=CR;return}fetch('img/credits.json').then(r=>r.json()).then(a=>{CR=a.map(c=>`<div>${esc(c.key)}: <a href="${esc(c.page)}">${esc(c.title)}</a>${c.artist?' by '+esc(c.artist):''} · ${esc(c.license)}</div>`).join('');const e=$('#credits');if(e)e.innerHTML=CR}).catch(()=>{el.textContent='Openly licensed photos via Openverse.'})}
+function countUp(to){const el=$('#cu');if(!el)return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-k,3);el.textContent='about $'+Math.round(to*e).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function reveal(){if(V.rev)return;V.rev=true;tone('ding');render();if(S.scr==='r1'){const it=R1[S.i.r1];say(`The real price is ${it.real}. It is ${it.dir==='more'?'more expensive':'cheaper'}.`)}else if(S.scr==='r2')say(`The real price is about $${R2[S.i.r2].real}.`);else if(S.scr==='r3')say(`It changed in ${R3[S.i.r3].year}.`);if(S.scr==='r2')countUp(R2[S.i.r2].real)}
+function move(d){const r=S.scr,L={r1:R1,r2:R2,r3:R3}[r];if(!L)return;const n=S.i[r]+d;if(n<0||n>=L.length)return;S.i[r]=n;V.rev=false;V.phase=0;V.showAns=false;save();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.go){go(d.go);return}
+if(d.pt){addPts(+d.pt,+d.d);return}
+if(d.aw){award(d.aw,+d.ti,+d.p);return}
+if(d.mv){move(+d.mv);return}
+if(d.st!=null){V.phase=+d.st;V.showAns=false;render();return}
+if(d.tc){if(+d.tc>0&&S.teams.length<6){const i=S.teams.length;S.teams.push({n:'Team '+(i+1),s:0,c:COLORS[i]})}else if(+d.tc<0&&S.teams.length>2)S.teams.pop();S.sel=Math.min(S.sel,S.teams.length-1);S.turn=Math.min(S.turn,S.teams.length-1);save();render();return}
+if(d.it){const c=S.carts[S.sel]=S.carts[S.sel]||[],k=+d.it,j=c.indexOf(k);j<0?c.push(k):c.splice(j,1);V.win=false;save();render();return}
+if(d.sel){S.sel=+d.sel;save();render();return}
+switch(b.id){
+case 'rev':reveal();break;
+case 'ph':V.phase=1;V.showAns=false;render();break;
+case 'ans':case 'cans':{V.showAns=true;tone('ding');render();const e=$('.fix')||$('.card .ans');say(e?e.textContent:'Answers shown.');break}
+case 'win':V.win=true;tone('win');render();break;
+case 'clr':S.carts[S.sel]=[];save();render();break;
+case 'reset':if(V.confirm){const t=S.teams.map(x=>({...x,s:0}));S=fresh();S.teams=t;V.confirm=false;save();render()}else{V.confirm=true;render()}break;
+case 'spin':{if(V.spinning)return;const svg=document.querySelector('.wheel svg');if(!svg)return;const seg=Math.floor(Math.random()*SEG.length);const cur=((V.spin%360)+360)%360;V.spin+=360*5+((360-seg*45)-cur+360)%360+(Math.random()*30-15);V.spinning=true;V.ch=null;V.showAns=false;b.disabled=true;
+const t=S.teams[S.turn],side=document.querySelector('.wheelwrap>div:last-child');if(side)side.innerHTML=`<div class="card" style="--tc:${t.c}"><span class="turn">${esc(t.n)}</span><h3>Spinning…</h3><p class="hint">Where will it stop?</p></div>`;
+void svg.getBoundingClientRect();svg.style.transform=`rotate(${V.spin}deg)`;
+let k=0;const tick=()=>{if(!V.spinning)return;tone('spin');k++;setTimeout(tick,60+k*k*2.2)};tick();
+setTimeout(()=>{V.spinning=false;V.ch={...makeCh(seg),seg:SEG[seg][0]};tone('ding');if(S.scr==='r4'){render();say(SEG[seg][0]+'. '+strip(V.ch.q))}},4300);break}
+case 'ok':{const p=V.ch.p,ti=S.turn;addPts(ti,p);tone('win');toast(`+${p} ${S.teams[ti].n}`);S.turn=(S.turn+1)%S.teams.length;V.ch=null;V.showAns=false;save();render();break}
+case 'pass':S.turn=(S.turn+1)%S.teams.length;save();render();break;
+case 'snd':snd=!snd;b.textContent=snd?'Sound on':'Sound off';b.setAttribute('aria-pressed',snd);break;
+case 'fs':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}break;}});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.tn!=null){S.teams[+d.tn].n=e.target.value||('Team '+(+d.tn+1));save();score()}
+if(d.bid!=null){const k='r2-'+S.i.r2;(S.bids[k]=S.bids[k]||{})[+d.bid]=e.target.value===''?null:parseFloat(e.target.value);save()}
+if(d.yr!=null){const k='r3-'+S.i.r3;(S.yrs[k]=S.yrs[k]||{})[+d.yr]=e.target.value===''?null:parseInt(e.target.value,10);save()}});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key===' '&&e.target.matches('button'))return;if(LES[S.scr]&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const p=Math.max(0,Math.min(2,(V.phase||0)+(e.key==='ArrowRight'?1:-1)));if(p!==V.phase){V.phase=p;V.showAns=false;render()}}else if(e.key==='ArrowRight')move(1);else if(e.key==='ArrowLeft')move(-1);else if((e.key===' '||e.key==='r')&&['r1','r2','r3'].includes(S.scr)&&!V.rev){e.preventDefault();reveal()}});
+render();
+}
+</script>
+</body>
+</html>
