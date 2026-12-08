@@ -42,10 +42,6 @@
     {
       "source": "/fy26",
       "destination": "/index-fy26.html"
-    },
-    {
-      "source": "/price-game",
-      "destination": "/activities/games/price-game/index.html"
     }
   ],
   "headers": [
@@ -78,6 +74,13 @@
           "value": "public, max-age=0, must-revalidate"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/price-game",
+      "destination": "/activities/games/price-game/",
+      "permanent": false
     }
   ]
 }
