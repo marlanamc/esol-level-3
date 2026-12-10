@@ -207,23 +207,22 @@ details a{color:var(--blue2)}
 const COLORS=['#c2410c','#2b74c4','#2b8a3e','#9c36b5','#c2255c','#0b7285'];
 const R1=[
  {img:'coffee',n:'A medium hot coffee',d:"at Dunkin'",anchor:'$5.00',real:'about $3',dir:'less',say:'three dollars'},
- {img:'milk',n:'A gallon of milk',d:'at the supermarket',anchor:'$2.50',real:'about $4.50',dir:'more',say:'four fifty'},
+ {img:'netflix',n:'Netflix with ads',d:'for one month',anchor:'$5',real:'$8.99',dir:'more',say:'eight ninety-nine'},
  {img:'movie',n:'A movie ticket',d:'one adult, at night, in Boston',anchor:'$11',real:'about $17',dir:'more',say:'seventeen dollars'},
  {img:'tpass',n:'A monthly T pass',d:'MBTA LinkPass: bus + subway',anchor:'$120',real:'$90',dir:'less',say:'ninety dollars'},
- {img:'iphone',n:'A new iPhone 17',d:'the basic one',anchor:'$1,200',real:'$799',dir:'less',say:'seven ninety-nine'},
- {img:'rent',n:'Rent for a 1-bedroom',d:'in Boston, every month',anchor:'$1,900',real:'about $3,000',dir:'more',say:'three thousand dollars'},
- {img:'corolla',n:'A new Toyota Corolla',d:'the basic car',anchor:'$35,000',real:'about $23,000',dir:'less',say:'twenty-three thousand dollars'},
+ {img:'iphone',n:'A new iPhone 17',d:"the basic one, Apple's price",anchor:'$1,200',real:'$899',dir:'less',say:'eight hundred ninety-nine dollars'},
+ {img:'prime',n:'Amazon Prime',d:'for one year',anchor:'$99',real:'$139',dir:'more',say:'one hundred thirty-nine dollars'},
+ {img:'corolla',n:'A new 2027 Toyota Corolla',d:'the basic car (LE)',anchor:'$35,000',real:'$24,620',dir:'less',say:'twenty-four thousand six hundred twenty dollars'},
  {img:'house',n:'A house in Massachusetts',d:'the middle price',anchor:'$400,000',real:'about $650,000',dir:'more',say:'six hundred fifty thousand dollars'},
- {img:'bananas',n:'A bunch of bananas',d:'about 6 bananas',anchor:'$4',real:'about $2',dir:'less',say:'two dollars',bonus:1},
- {img:'haircut',n:"A men's haircut",d:'at a barbershop in Boston',anchor:'$15',real:'about $30',dir:'more',say:'thirty dollars',bonus:1},
- {img:'rice',n:'A big bag of rice',d:'20 pounds',anchor:'$40',real:'about $20',dir:'less',say:'twenty dollars',bonus:1}];
+ {img:'rmv',n:"A driver's license renewal",d:'in Massachusetts, good for 5 years',anchor:'$25',real:'$50',dir:'more',say:'fifty dollars',bonus:1},
+ {img:'library',n:'A Boston Public Library card',d:'for people who live, work, or study in Massachusetts',anchor:'$10',real:'FREE',dir:'less',say:'free',bonus:1}];
 const R2=[
  {img:'stamps',n:'A book of 20 stamps',d:'Forever stamps, at the post office',real:16.40,say:'sixteen forty'},
  {img:'costco',n:'A Costco membership',d:'Gold Star, for one year',real:65,say:'sixty-five dollars'},
  {img:'airpods',n:'AirPods Pro 3',d:"Apple's price, at the Apple Store",real:249,say:'two forty-nine'},
  {img:'jacket',n:'A North Face Nuptse jacket',d:'the puffy winter jacket, for men',real:380,say:'three hundred eighty dollars'},
  {img:'switch',n:'A Nintendo Switch 2',d:"Nintendo's price, the game system only",real:499.99,say:'four ninety-nine ninety-nine',bonus:1},
- {img:'accord',fit:1,n:'A new 2027 Honda Accord',d:'the basic car (LX), before fees',real:28695,say:'twenty-eight thousand six hundred ninety-five dollars',bonus:1}];
+ {img:'accord',fit:1,n:'A new 2027 Honda Accord',d:'the basic car (LX)',real:29990,say:'twenty-nine thousand nine hundred ninety dollars',bonus:1}];
 const R3=[
  {img:'subway',n:'A subway ride in Boston',d:'MBTA, with a CharlieCard',then:'$2.25',now:'$2.40',year:2019,thing:'The subway fare',forTxt:'seven years'},
  {img:'statehouse',n:'Minimum wage in Massachusetts',d:'for one hour of work',then:'$14.25',now:'$15.00',year:2023,thing:'The Massachusetts minimum wage',forTxt:'three years'},
@@ -251,9 +250,9 @@ l1:{t:'Prices',next:'r2',nextL:'Round 1 · Closest Bid',
  wrong:'$75,000 = “seventy-five dollars”',fix:'$75,000 = “seventy-five <b class="hl">thousand</b> dollars”'},
 l2:{t:'Cheaper / more expensive',next:'r1',nextL:'Round 2 · Higher or Lower',
  rule:'<div class="cols"><div class="col"><h4>Short word: add <b class="hl">-er</b></h4><p>cheap →<br>cheap<b class="hl">er</b> than</p></div><div class="col"><h4>Long word: add <b class="hl">more</b></h4><p>expensive →<br><b class="hl">more</b> expensive than</p></div></div>',
- side:'<h3>Examples</h3><p class="ex">Coffee is <b class="hl">cheaper than</b> $5.</p><p class="ex">Rent is <b class="hl">more expensive than</b> $1,900.</p><p class="ex">A T pass is <b class="hl">cheaper than</b> $120.</p><p class="no">Don’t say: <s>more cheaper</s> · <s>cheaper that</s></p>',
+ side:'<h3>Examples</h3><p class="ex">Coffee is <b class="hl">cheaper than</b> $5.</p><p class="ex">Amazon Prime is <b class="hl">more expensive than</b> $99.</p><p class="ex">A T pass is <b class="hl">cheaper than</b> $120.</p><p class="no">Don’t say: <s>more cheaper</s> · <s>cheaper that</s></p>',
  how:'One line each. Read it out loud to your group.',
- lines:[['Milk is more expensive than $2.50.'],['Bananas are cheaper than $4.'],['A haircut is more expensive than $15.'],['Rice is cheaper than $40.'],['A house is more expensive than a car.']],
+ lines:[['Netflix is more expensive than $5.'],['An iPhone is cheaper than $1,200.'],['A movie ticket is more expensive than $11.'],['A Corolla is cheaper than $35,000.'],['A house is more expensive than a car.']],
  wrong:'A big TV is expensiver than a bicycle.',fix:'A big TV is <b class="hl">more expensive than</b> a bicycle.'},
 l3:{t:'For / since',next:'r3',nextL:'Round 3 · Time Machine',
  rule:'<div class="cols"><div class="col"><h4><b class="hl">since</b> + the start</h4><p>since 2019<br>since Monday<br>since I was 20</p></div><div class="col"><h4><b class="hr">for</b> + how long</h4><p>for seven years<br>for two weeks<br>for a long time</p></div></div>',
