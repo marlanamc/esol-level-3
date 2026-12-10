@@ -77,48 +77,6 @@
 "page": "https://commons.wikimedia.org/wiki/File:HK_Sheung_Wan_Parkn_Shop_goods_plastic_bag_rice_Aug-2013.JPG"
 },
 {
-"key": "eggs",
-"title": "carton of eggs",
-"artist": "jules:stonesoup",
-"license": "by 2.0",
-"page": "https://www.flickr.com/photos/58367355@N00/5391327160"
-},
-{
-"key": "pizza",
-"title": "Cheese Pizza 1.0.jpg",
-"artist": "Wind Hashira",
-"license": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Cheese_Pizza_1.0.jpg"
-},
-{
-"key": "coat",
-"title": "Getting Ready for Old Man Winter, #2",
-"artist": "artistmac",
-"license": "by-sa 2.0",
-"page": "https://www.flickr.com/photos/26329029@N06/6578178615"
-},
-{
-"key": "tv",
-"title": "Techwood flat screen television from 2010.jpg",
-"artist": "Percivalor",
-"license": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Techwood_flat_screen_television_from_2010.jpg"
-},
-{
-"key": "bike",
-"title": "Bicycle",
-"artist": "Conal Gallagher",
-"license": "by 2.0",
-"page": "https://www.flickr.com/photos/75083336@N00/14909247947"
-},
-{
-"key": "roses",
-"title": "Bouquet of red roses.jpg",
-"artist": "\u09aa\u09be\u09aa\u09f0\u09bf \u09ac\u09f0\u09be",
-"license": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Bouquet_of_red_roses.jpg"
-},
-{
 "key": "subway",
 "title": "MBTA Orange Line train at Malden Center.jpg",
 "artist": "4300streetcar",
@@ -222,5 +180,47 @@
 "artist": "Adam S. Keck",
 "license": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Coffee_mug_on_table.jpg"
+},
+{
+"key": "stamps",
+"title": "Espresso Drinks USPS stamps",
+"artist": "Bex.Walton",
+"license": "by 2.0",
+"page": "https://www.flickr.com/photos/7831824@N04/51288941412"
+},
+{
+"key": "costco",
+"title": "Costco store in Spanish Fork, Utah",
+"artist": "An Errant Knight",
+"license": "by-sa 4.0",
+"page": "https://commons.wikimedia.org/w/index.php?curid=41332538"
+},
+{
+"key": "airpods",
+"title": "Apple airpods pro",
+"artist": "Arne M\u00fcseler",
+"license": "by-sa 3.0",
+"page": "https://commons.wikimedia.org/w/index.php?curid=98518658"
+},
+{
+"key": "jacket",
+"title": "The North Face Men's 1996 Retro Nuptse Jacket",
+"artist": "Added by the teacher (product photo)",
+"license": "classroom use",
+"page": "https://www.thenorthface.com/en-us/p/mens/mens-jackets-and-vests/mens-insulated-and-down-300771/mens-1996-retro-nuptse-jacket-NF0A3C8D"
+},
+{
+"key": "switch",
+"title": "Nintendo Switch 2 in Handheld Mode",
+"artist": "Crisco 1492",
+"license": "by-sa 4.0",
+"page": "https://commons.wikimedia.org/w/index.php?curid=166999711"
+},
+{
+"key": "accord",
+"title": "2023 Honda Accord LX, front left, 07-13-2023",
+"artist": "MercurySable99",
+"license": "by-sa 4.0",
+"page": "https://commons.wikimedia.org/w/index.php?curid=134374921"
 }
 ]

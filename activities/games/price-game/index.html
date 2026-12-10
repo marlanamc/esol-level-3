@@ -217,12 +217,12 @@ const R1=[
  {img:'haircut',n:"A men's haircut",d:'at a barbershop in Boston',anchor:'$15',real:'about $30',dir:'more',say:'thirty dollars',bonus:1},
  {img:'rice',n:'A big bag of rice',d:'20 pounds',anchor:'$40',real:'about $20',dir:'less',say:'twenty dollars',bonus:1}];
 const R2=[
- {img:'eggs',n:'A dozen eggs',d:'12 eggs, at the supermarket',real:4,say:'four dollars'},
- {img:'pizza',n:'A large cheese pizza',d:'from a pizza place, to go',real:18,say:'eighteen dollars'},
- {img:'coat',n:'A winter coat',d:'at Walmart or Target',real:50,say:'fifty dollars'},
- {img:'tv',n:'A big TV',d:'65 inches, on sale',real:450,say:'four hundred fifty dollars'},
- {img:'bike',n:'A bicycle',d:'for an adult, at Walmart',real:200,say:'two hundred dollars',bonus:1},
- {img:'roses',n:'A dozen red roses',d:'from a flower shop',real:30,say:'thirty dollars',bonus:1}];
+ {img:'stamps',n:'A book of 20 stamps',d:'Forever stamps, at the post office',real:16.40,say:'sixteen forty'},
+ {img:'costco',n:'A Costco membership',d:'Gold Star, for one year',real:65,say:'sixty-five dollars'},
+ {img:'airpods',n:'AirPods Pro 3',d:"Apple's price, at the Apple Store",real:249,say:'two forty-nine'},
+ {img:'jacket',n:'A North Face Nuptse jacket',d:'the puffy winter jacket, for men',real:380,say:'three hundred eighty dollars'},
+ {img:'switch',n:'A Nintendo Switch 2',d:"Nintendo's price, the game system only",real:499.99,say:'four ninety-nine ninety-nine',bonus:1},
+ {img:'accord',n:'A new Honda Accord',d:'the basic car (LX), before fees',real:28395,say:'twenty-eight thousand three hundred ninety-five dollars',bonus:1}];
 const R3=[
  {img:'subway',n:'A subway ride in Boston',d:'MBTA, with a CharlieCard',then:'$2.25',now:'$2.40',year:2019,thing:'The subway fare',forTxt:'seven years'},
  {img:'statehouse',n:'Minimum wage in Massachusetts',d:'for one hour of work',then:'$14.25',now:'$15.00',year:2023,thing:'The Massachusetts minimum wage',forTxt:'three years'},
@@ -267,6 +267,7 @@ let V={rev:false,phase:0,spin:0,ch:null,showAns:false,win:null};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>'$'+(Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
 const money=v=>'$'+v.toFixed(2);
 const img=k=>`img/${k}.jpg`;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -305,7 +306,7 @@ return `${head('Round 1 · Closest Bid',counter(R2,'r2'),'2 points · closest wi
 <div class="info"><h2>${esc(it.n)}</h2><p class="det">${esc(it.d)}</p>
 <p class="frame">Captain: “We think it costs <b>$___</b>.”</p>
 <div class="bids">${S.teams.map((t,i)=>{const v=b[i],over=V.rev&&v!=null&&v>it.real;return `<div class="bid ${best&&best.includes(i)?'win':''}" style="--tc:${t.c}"><label for="bid${i}">${esc(t.n)}</label><input id="bid${i}" type="number" inputmode="decimal" min="0" step="0.01" data-bid="${i}" value="${v??''}" ${V.rev?'disabled':''}><span class="note">${V.rev&&v!=null?(over?'Over!':best&&best.includes(i)?'Closest!':''):''}</span></div>`}).join('')}</div>
-<div class="tags flip ${V.rev?'on':''}"><div class="tag real" ${V.rev?'':'aria-hidden="true"'}><span class="l">The real price</span><span class="a" id="cu">about $${V.rev?it.real:0}</span></div><p class="say ${V.rev?'on':''}" style="align-self:center" ${V.rev?'':'aria-hidden="true"'}>“${esc(it.say)}”</p></div>
+<div class="tags flip ${V.rev?'on':''}"><div class="tag real" ${V.rev?'':'aria-hidden="true"'}><span class="l">The real price</span><span class="a" id="cu">${V.rev?usd(it.real):'$0'}</span></div><p class="say ${V.rev?'on':''}" style="align-self:center" ${V.rev?'':'aria-hidden="true"'}>“${esc(it.say)}”</p></div>
 ${V.rev?who(key,2,best):''}
 <div class="ctrl">${V.rev?'':'<button class="go" id="rev">Reveal the price</button>'}${nav(R2,'r2')}</div></div></div>`},
 r3(){const it=R3[S.i.r3],key='r3-'+S.i.r3;
@@ -372,8 +373,8 @@ tabs();score();$('#stage').innerHTML=`<div id="fit">${views[S.scr]()}</div>`;fit
 if(had){const n=sig&&document.querySelector(sig);if(n&&!n.disabled)n.focus({preventScroll:true});else{const h=$('#stage h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}}
 function go(k){S.scr=k;V={...V,rev:false,phase:0,shown:0,showAns:false,ch:null,win:false,confirm:false};save();render();scrollTo(0,0)}
 let CR=null;function credits(){const el=$('#credits');if(!el)return;if(CR){el.innerHTML=CR;return}fetch('img/credits.json').then(r=>r.json()).then(a=>{CR=a.map(c=>`<div>${esc(c.key)}: <a href="${esc(c.page)}">${esc(c.title)}</a>${c.artist?' by '+esc(c.artist):''} · ${esc(c.license)}</div>`).join('');const e=$('#credits');if(e)e.innerHTML=CR}).catch(()=>{el.textContent='Openly licensed photos via Openverse.'})}
-function countUp(to){const el=$('#cu');if(!el)return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-k,3);el.textContent='about $'+Math.round(to*e).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function reveal(){if(V.rev)return;V.rev=true;tone('ding');render();if(S.scr==='r1'){const it=R1[S.i.r1];say(`The real price is ${it.real}. It is ${it.dir==='more'?'more expensive':'cheaper'}.`)}else if(S.scr==='r2')say(`The real price is about $${R2[S.i.r2].real}.`);else if(S.scr==='r3')say(`It changed in ${R3[S.i.r3].year}.`);if(S.scr==='r2')countUp(R2[S.i.r2].real)}
+function countUp(to){const el=$('#cu');if(!el)return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-k,3);el.textContent=k<1?'$'+Math.round(to*e).toLocaleString('en-US'):usd(to);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function reveal(){if(V.rev)return;V.rev=true;tone('ding');render();if(S.scr==='r1'){const it=R1[S.i.r1];say(`The real price is ${it.real}. It is ${it.dir==='more'?'more expensive':'cheaper'}.`)}else if(S.scr==='r2')say(`The real price is ${usd(R2[S.i.r2].real)}.`);else if(S.scr==='r3')say(`It changed in ${R3[S.i.r3].year}.`);if(S.scr==='r2')countUp(R2[S.i.r2].real)}
 function move(d){const r=S.scr,L={r1:R1,r2:R2,r3:R3}[r];if(!L)return;const n=S.i[r]+d;if(n<0||n>=L.length)return;S.i[r]=n;V.rev=false;V.phase=0;V.showAns=false;save();render()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.go){go(d.go);return}
