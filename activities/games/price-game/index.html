@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Price Game</title>
-<meta name="claude:search" content="A classroom game show for adult English learners, projected on a screen. Short mini lessons on saying prices, cheaper / more expensive than, and for / since come before the rounds. Teams guess real prices from photos in five rounds: Closest Bid, Higher or Lower, Time Machine, Spin the Wheel, and a $100 Showcase, with a live scoreboard, price-tag reveals, and a spinning prize wheel, like a TV price-guessing show.">
+<meta name="claude:search" content="A classroom game show for adult English learners, projected on a screen. Short mini lessons on saying prices, cheaper / more expensive than, and for / since come before the rounds. Teams guess real prices from photos in five rounds: Closest Bid, Higher or Lower, Time Machine, Spin the Wheel, and a Holiday Party Showcase where teams buy dinner and family gifts on a $150 budget and explain their choices, with a live scoreboard, price-tag reveals, and a spinning prize wheel, like a TV price-guessing show.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -104,17 +104,35 @@ main{flex:1;min-height:0;overflow:auto;padding:clamp(10px,1.4vw,28px) max(2.5vw,
 .card .pair figure{margin:0;display:flex;flex-direction:column;gap:4px;font-weight:700}
 .card .pair img{max-height:20vh}
 .card button.ghost{color:var(--ink);border-color:var(--paper2)}
-.shop{flex:1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(14px,2vw,32px)}
-.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-content:start}
-.it{background:var(--paper);color:var(--ink);border-radius:16px;padding:0;overflow:hidden;display:flex;flex-direction:column;text-align:left;position:relative;min-height:0;transition:transform .15s}
-.it:active{transform:scale(.97)}
-.it img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.it .n{padding:6px 10px 0;font-weight:600;font-size:.95em;line-height:1.2}
-.it .p{padding:0 10px 8px;font-weight:800;font-size:1.3em}
-.it.in{box-shadow:0 0 0 6px var(--tc)}
-.it .dots{position:absolute;top:8px;right:8px;display:flex;gap:4px}
-.it .dots i{width:18px;height:18px;border-radius:99px;border:2px solid #fff}
-.carts{display:flex;flex-direction:column;gap:10px}
+.party{flex:1;display:flex;flex-direction:column;gap:14px}
+.story h2{margin:0 0 6px}.story p{margin:0;font-size:1.25em}
+.fam{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.fam .pp,.wish .nm{display:flex;flex-direction:column;gap:8px;font-size:1.3em}
+.fam .pp small,.wish small{font-size:.65em;font-weight:400;color:#c9c6d8}
+.bub{background:var(--paper);color:var(--ink);border-radius:20px;padding:8px 16px;font-weight:700;font-size:.9em;align-self:flex-start}
+.wish{display:flex;align-items:center;gap:18px;font-weight:700}
+.wish .nm{font-size:1.7em;gap:0}
+.wish .bub{font-size:1.5em;align-self:center}
+.opts{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(12px,1.6vw,28px)}
+.opt{background:var(--paper);color:var(--ink);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.opt img{width:100%;height:min(48vh,30vw);object-fit:contain;background:#fff;display:block}
+.opt .n{padding:8px 14px 0;font-weight:700;font-size:1.2em;line-height:1.2}
+.opt .p{padding:0 14px;font-weight:800;font-size:2em}
+.opt .pk{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 12px;margin-top:auto}
+.opt .pk button{border:3px solid var(--tc)!important;border-radius:99px;padding:4px 12px;font-weight:700;color:var(--ink);background:transparent;font-size:.85em;min-height:40px}
+.opt .pk button[aria-pressed=true]{background:var(--tc)!important;color:#fff}
+.tots{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ck{background:var(--ink2);border-radius:16px;padding:10px 14px;border-top:8px solid var(--tc)}
+.ck.good{box-shadow:0 0 0 4px var(--tc)}
+.ck h3{margin:0 0 4px}
+.ck ul{list-style:none;margin:0;padding:0;font-size:.9em}
+.ck li{display:grid;grid-template-columns:6.2em 1fr auto;gap:0 8px;padding:3px 0;border-bottom:1px solid var(--ink3)}
+.ck li span{color:#c9c6d8}
+.ck li em{font-style:normal;font-weight:700;white-space:nowrap}
+.ck li i{color:var(--red2)}
+.ck .sum{margin:6px 0 0;font-weight:800;font-size:1.2em}
+.ck .bad{color:var(--red2)}
 .cart{background:var(--ink2);border-radius:16px;padding:10px 14px;border:3px solid transparent;text-align:left;color:var(--paper);display:flex;flex-direction:column;gap:6px}
 .cart.sel{border-color:var(--tc)}
 .cart .top{display:flex;justify-content:space-between;font-weight:700;gap:8px}
@@ -123,8 +141,6 @@ main{flex:1;min-height:0;overflow:auto;padding:clamp(10px,1.4vw,28px) max(2.5vw,
 .meter i{display:block;height:100%;background:var(--tc);transition:width .3s}
 .cart.over .meter i{background:var(--red2)}
 .cart .lst{font-size:.85em;color:#c9c6d8;min-height:1.2em}
-.cart.win{background:var(--tc)}
-.cart.win .lst{color:#fff}
 .score{display:flex;gap:10px;padding:6px max(2vw,12px);flex:none;background:#171a33;flex-wrap:wrap}
 .chip{flex:1 1 150px;display:flex;align-items:center;gap:8px;background:var(--ink2);border-radius:16px;padding:6px 8px 6px 14px;border-left:10px solid var(--tc)}
 .chip.turn{box-shadow:0 0 0 3px var(--orange)}
@@ -179,8 +195,8 @@ details a{color:var(--blue2)}
 .wrong,.fix{margin:0;font-size:clamp(28px,2.8vw,56px);font-weight:800;line-height:1.2}
 .wrong.x{text-decoration:line-through;text-decoration-color:var(--red);color:var(--soft)}
 @media(max-width:1500px){.logo span{display:none}}
-@media(max-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:900px){.play,.wheelwrap,.shop,.setup,.les{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rhead .how{margin-left:0}}
+
+@media(max-width:900px){.play,.wheelwrap,.setup,.les,.opts{grid-template-columns:minmax(0,1fr)}.fam{grid-template-columns:repeat(2,minmax(0,1fr))}.rhead .how{margin-left:0}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .les .rt tr,.les .col,.les .card>p,.lines li{transition:opacity .35s,transform .35s}
 .hid{visibility:hidden;opacity:0;transform:translateY(8px)}
@@ -210,14 +226,14 @@ const R1=[
  {img:'netflix',n:'Netflix with ads',d:'for one month',anchor:'$5',real:'$8.99',dir:'more',say:'eight ninety-nine'},
  {img:'movie',n:'A movie ticket',d:'one adult, at night, in Boston',anchor:'$11',real:'about $17',dir:'more',say:'seventeen dollars'},
  {img:'tpass',n:'A monthly T pass',d:'MBTA LinkPass: bus + subway',anchor:'$120',real:'$90',dir:'less',say:'ninety dollars'},
- {img:'iphone',n:'A new iPhone 17',d:"the basic one, Apple's price",anchor:'$1,200',real:'$899',dir:'less',say:'eight hundred ninety-nine dollars'},
+ {img:'iphone',n:'A new iPhone 18 Pro',d:"the newest iPhone, Apple's price",anchor:'$1,000',real:'$1,199',dir:'more',say:'one thousand one hundred ninety-nine dollars'},
  {img:'prime',n:'Amazon Prime',d:'for one year',anchor:'$99',real:'$139',dir:'more',say:'one hundred thirty-nine dollars'},
  {img:'corolla',n:'A new 2027 Toyota Corolla',d:'the basic car (LE)',anchor:'$35,000',real:'$24,620',dir:'less',say:'twenty-four thousand six hundred twenty dollars'},
  {img:'house',n:'A house in Massachusetts',d:'the middle price',anchor:'$400,000',real:'about $650,000',dir:'more',say:'six hundred fifty thousand dollars'},
  {img:'rmv',n:"A driver's license renewal",d:'in Massachusetts, good for 5 years',anchor:'$25',real:'$50',dir:'more',say:'fifty dollars',bonus:1},
  {img:'library',n:'A Boston Public Library card',d:'for people who live, work, or study in Massachusetts',anchor:'$10',real:'FREE',dir:'less',say:'free',bonus:1}];
 const R2=[
- {img:'stamps',n:'A book of 20 stamps',d:'Forever stamps, at the post office',real:16.40,say:'sixteen forty'},
+ {img:'spotify',n:'Spotify Premium',d:'music, for one person, for one month',real:12.99,say:'twelve ninety-nine'},
  {img:'costco',n:'A Costco membership',d:'Gold Star, for one year',real:65,say:'sixty-five dollars'},
  {img:'airpods',n:'AirPods Pro 3',d:"Apple's price, at the Apple Store",real:249,say:'two forty-nine'},
  {img:'jacket',n:'A North Face Nuptse jacket',d:'the puffy winter jacket, for men',real:380,say:'three hundred eighty dollars'},
@@ -228,18 +244,20 @@ const R3=[
  {img:'statehouse',n:'Minimum wage in Massachusetts',d:'for one hour of work',then:'$14.25',now:'$15.00',year:2023,thing:'The Massachusetts minimum wage',forTxt:'three years'},
  {img:'capitol',n:'The U.S. minimum wage',d:'the federal law, for one hour',then:'$6.55',now:'$7.25',year:2009,thing:'The federal minimum wage',forTxt:'seventeen years'},
  {img:'phone',n:'Your turn: your things!',d:'Talk in your team. The captain tells the class.',personal:1}];
-const SHOP=[
- {img:'gloves',n:'Winter gloves',p:12.99},{img:'scarf',n:'A warm scarf',p:18.50},{img:'toycar',n:'A toy truck',p:24.99},
- {img:'headphones',n:'Headphones',p:39.99},{img:'cake',n:'A chocolate cake',p:27.00},{img:'perfume',n:'Perfume',p:54.00},
- {img:'ball',n:'A soccer ball',p:21.49},{img:'boardgame',n:'A board game',p:32.99},{img:'socks',n:'Warm socks, 3 pairs',p:9.99},
- {img:'slippers',n:'Slippers',p:19.99},{img:'teddy',n:'A teddy bear',p:15.75},{img:'mug',n:'A coffee mug',p:8.49}];
+const PARTY={budget:150,stops:[
+ {who:'Dinner',sub:'for 10 people',wish:'Everyone is hungry!',opts:[{img:'pizza',n:'4 large pizzas',p:60.00},{img:'chicken',n:'3 roast chickens + rice',p:35.00}]},
+ {who:'Mom',wish:"I'm always cold!",opts:[{img:'jacket',n:'A North Face jacket',p:380.00},{img:'slippers',n:'Warm slippers',p:19.99},{img:'mug',n:'A coffee mug',p:8.49}]},
+ {who:'Your sister',wish:'I really want perfume!',opts:[{img:'perfume',n:'Chanel perfume',p:150.00},{img:'lotion',n:'Body lotion, a similar smell',p:16.95}]},
+ {who:'Your nephew',sub:'12 years old',wish:'I love video games!',opts:[{img:'switch',n:'A Nintendo Switch 2',p:499.99},{img:'headphones',n:'Gaming headphones',p:39.99},{img:'socks',n:'Warm socks, 3 pairs',p:9.99}]},
+ {who:'Your niece',sub:'6 years old',wish:'I love soccer!',opts:[{img:'ball',n:'A soccer ball',p:21.49},{img:'teddy',n:'A teddy bear',p:15.75}]}]};
+const SHOP=PARTY.stops.flatMap(s=>s.opts).filter(o=>/^an? /i.test(o.n));
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const ORD=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth','twenty-first','twenty-second','twenty-third','twenty-fourth','twenty-fifth','twenty-sixth','twenty-seventh','twenty-eighth'];
 const PRICES=[['$14.99','fourteen ninety-nine'],['$1,250','one thousand two hundred fifty dollars'],['$13.30','thirteen thirty'],['$30.13','thirty dollars and thirteen cents'],['$650,000','six hundred fifty thousand dollars'],['$19.75','nineteen seventy-five'],['$15,500','fifteen thousand five hundred dollars'],['$2,999','two thousand nine hundred ninety-nine dollars'],['$80.60','eighty sixty (eighty dollars and sixty cents)'],['$40,000','forty thousand dollars'],['$118','one hundred eighteen dollars'],['$7.25','seven twenty-five']];
 const FS=[['2019','since'],['three years','for'],['Monday','since'],['a long time','for'],['last summer','since'],['ten minutes','for'],['I was 20','since'],['six months','for'],['January 1st','since'],['two weeks','for']];
 const CHG=[['I have lived here since 2020.','I have lived here for six years.'],['She has worked there since 2023.','She has worked there for three years.'],['We have studied English since September.','We have studied English for three months.'],['He has had his car since 2016.','He has had his car for ten years.'],['I have known her since 2006.','I have known her for twenty years.'],['They have been in Boston since December 1st.','They have been in Boston for ten days.']];
 const SEG=[['Say the date','#2b74c4'],['Read the price','#f2a33a'],['For or since?','#b3372b'],['How much…?','#2f9e44'],['Costs more?','#9c36b5'],['How long…?','#0c8599'],['Since ➜ for ×2','#1f2340'],['Free point!','#c2255c']];
-const ROUNDS=[['setup','Start'],['l1','Prices'],['r2','1 Closest Bid'],['l2','Compare'],['r1','2 Higher or Lower'],['l3','For/since'],['r3','3 Time Machine'],['r4','4 Spin'],['r5','5 Showcase'],['end','Winners']];
+const ROUNDS=[['setup','Start'],['l1','Prices'],['r2','1 Closest Bid'],['l2','Compare'],['r1','2 Higher or Lower'],['l3','For/since'],['r3','3 Time Machine'],['r4','4 Spin'],['r5','5 Party Showcase'],['end','Winners']];
 const STEPS=['Listen and repeat','Read to your group','Fix the mistake'];
 const LES={
 l1:{t:'Prices',next:'r2',nextL:'Round 1 · Closest Bid',
@@ -252,7 +270,7 @@ l2:{t:'Cheaper / more expensive',next:'r1',nextL:'Round 2 · Higher or Lower',
  rule:'<div class="cols"><div class="col"><h4>Short word: add <b class="hl">-er</b></h4><p>cheap →<br>cheap<b class="hl">er</b> than</p></div><div class="col"><h4>Long word: add <b class="hl">more</b></h4><p>expensive →<br><b class="hl">more</b> expensive than</p></div></div>',
  side:'<h3>Examples</h3><p class="ex">Coffee is <b class="hl">cheaper than</b> $5.</p><p class="ex">Amazon Prime is <b class="hl">more expensive than</b> $99.</p><p class="ex">A T pass is <b class="hl">cheaper than</b> $120.</p><p class="no">Don’t say: <s>more cheaper</s> · <s>cheaper that</s></p>',
  how:'One line each. Read it out loud to your group.',
- lines:[['Netflix is more expensive than $5.'],['An iPhone is cheaper than $1,200.'],['A movie ticket is more expensive than $11.'],['A Corolla is cheaper than $35,000.'],['A house is more expensive than a car.']],
+ lines:[['Netflix is more expensive than $5.'],['An iPhone 18 Pro is more expensive than $1,000.'],['A movie ticket is more expensive than $11.'],['A Corolla is cheaper than $35,000.'],['A house is more expensive than a car.']],
  wrong:'A big TV is expensiver than a bicycle.',fix:'A big TV is <b class="hl">more expensive than</b> a bicycle.'},
 l3:{t:'For / since',next:'r3',nextL:'Round 3 · Time Machine',
  rule:'<div class="cols"><div class="col"><h4><b class="hl">since</b> + the start</h4><p>since 2019<br>since Monday<br>since I was 20</p></div><div class="col"><h4><b class="hr">for</b> + how long</h4><p>for seven years<br>for two weeks<br>for a long time</p></div></div>',
@@ -261,8 +279,9 @@ l3:{t:'For / since',next:'r3',nextL:'Round 3 · Time Machine',
  lines:[['I have lived in Boston <b class="hl">since</b> ___.'],['I have lived in Boston <b class="hr">for</b> ___ years.'],['I have had my phone <b class="hr">for</b> ___.'],['I have studied English <b class="hl">since</b> ___.'],['I have known my best friend <b class="hr">for</b> ___.']],
  wrong:'I have lived here since three years.',fix:'I have lived here <b class="hr">for</b> three years.'}};
 const KEY='priceGame.v1';
-const fresh=()=>({teams:['Bargain Hunters','Big Spenders','Coupon Kings','Price Pros'].map((n,i)=>({n,s:0,c:COLORS[i]})),scr:'setup',i:{r1:0,r2:0,r3:0},aw:{},bids:{},yrs:{},carts:{},sel:0,turn:0});
+const fresh=()=>({teams:['Bargain Hunters','Big Spenders','Coupon Kings','Price Pros'].map((n,i)=>({n,s:0,c:COLORS[i]})),scr:'setup',i:{r1:0,r2:0,r3:0,r5:0},aw:{},bids:{},yrs:{},party:{},sel:0,turn:0});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+S.party=S.party||{};S.i.r5=S.i.r5||0;
 let V={rev:false,phase:0,spin:0,ch:null,showAns:false,win:null};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -289,7 +308,7 @@ const views={
 setup(){return `${head('Welcome to The Price Game!','','Teams of 4 or 5 · mix the levels')}
 <div class="setup"><div><h2>Teams</h2><div class="teams">${S.teams.map((t,i)=>`<label style="--tc:${t.c}"><i></i><input data-tn="${i}" value="${esc(t.n)}" aria-label="Team ${i+1} name" maxlength="22"></label>`).join('')}</div>
 <div class="ctrl" style="margin-top:12px"><button class="ghost" data-tc="-1" ${S.teams.length<=2?'disabled':''}>− Team</button><button class="ghost" data-tc="1" ${S.teams.length>=6?'disabled':''}>+ Team</button><button class="ghost" id="reset">${V.confirm?'Tap again: reset scores':'New game'}</button></div>
-<h2 style="margin-top:22px">The game</h2><ul class="plan"><li><i>Mini lesson</i>: prices</li><li><b>Round 1 · Closest Bid</b>: We think it costs…</li><li><i>Mini lesson</i>: cheaper / more expensive</li><li><b>Round 2 · Higher or Lower</b>: It's cheaper than…</li><li><i>Mini lesson</i>: for / since</li><li><b>Round 3 · Time Machine</b>: since + for</li><li><b>Round 4 · Spin the Wheel</b>: mixed challenges</li><li><b>Round 5 · The $100 Showcase</b>: We bought…</li></ul><p style="color:#c9c6d8;margin:10px 0 0">Two classes? Scores stay saved on this computer. Next class, tap a tab to jump back in. Don't press New game.</p></div>
+<h2 style="margin-top:22px">The game</h2><ul class="plan"><li><i>Mini lesson</i>: prices</li><li><b>Round 1 · Closest Bid</b>: We think it costs…</li><li><i>Mini lesson</i>: cheaper / more expensive</li><li><b>Round 2 · Higher or Lower</b>: It's cheaper than…</li><li><i>Mini lesson</i>: for / since</li><li><b>Round 3 · Time Machine</b>: since + for</li><li><b>Round 4 · Spin the Wheel</b>: mixed challenges</li><li><b>Round 5 · Holiday Party Showcase</b>: We bought… because…</li></ul><p style="color:#c9c6d8;margin:10px 0 0">Two classes? Scores stay saved on this computer. Next class, tap a tab to jump back in. Don't press New game.</p></div>
 <div><div class="goal">I can say prices, compare prices, and talk about how long.</div><h2 style="margin-top:22px">Team jobs: change every round!</h2>
 <div class="jobs"><div class="job"><b>Reader</b>Reads the price or question to the team.</div><div class="job"><b>Writer</b>Writes the team's answer.</div><div class="job"><b>Captain</b>Says the answer to the class in a full sentence.</div><div class="job"><b>Checker</b>Checks the English first.</div></div>
 <p style="margin-top:22px"><button class="go" data-go="l1">Start the first mini lesson ▶</button></p>
@@ -330,12 +349,21 @@ ${V.showAns?who(key+'s',1):''}<div class="ctrl">${V.showAns?'':'<button class="g
 r4(){const t=S.teams[S.turn],c=V.ch;return `${head('Round 4 · Spin the Wheel','',`<b style="color:${t.c}">${esc(t.n)}</b>'s turn`)}
 <div class="wheelwrap"><div class="wheel"><div class="pin"></div><svg viewBox="-100 -100 200 200" style="transform:rotate(${V.spin}deg)" aria-label="Prize wheel with 8 challenges">${SEG.map(([l,col],i)=>{const a0=(i*45-90-22.5)*Math.PI/180,a1=((i+1)*45-90-22.5)*Math.PI/180;const m=(i*45-90)*Math.PI/180;return `<path d="M0 0L${98*Math.cos(a0)} ${98*Math.sin(a0)}A98 98 0 0 1 ${98*Math.cos(a1)} ${98*Math.sin(a1)}Z" fill="${col}" stroke="#faf6ee" stroke-width="1.5"/><text x="${60*Math.cos(m)}" y="${60*Math.sin(m)}" fill="${col==='#f2a33a'?'#1f2340':'#fff'}" font-size="7.5" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${(i*45-90)+((i*45-90)>90||(i*45-90)<-90?180:0)} ${60*Math.cos(m)} ${60*Math.sin(m)})" font-family="Lexend,Arial">${esc(l)}</text>`}).join('')}</svg><button class="hub" id="spin" ${V.spinning?'disabled':''}>SPIN</button></div>
 <div>${c?chCard(c,t):`<div class="card" style="--tc:${t.c}"><span class="turn">${esc(t.n)}</span><h3>Spin the wheel!</h3><p class="hint">The wheel picks your challenge. Answer right = points. Wrong = the next team can try.</p></div>`}</div></div>`},
-r5(){const tot=i=>(S.carts[i]||[]).reduce((s,k)=>s+SHOP[k].p,0);const best=V.win?closest(S.teams.map((_,i)=>(S.carts[i]||[]).length?tot(i):null),100,true):null;
-return `${head('Round 5 · The $100 Showcase','','Buy gifts for your family. Closest to $100 without going over = 3 points')}
-<div class="shop"><div class="grid">${SHOP.map((it,k)=>{const own=S.teams.map((t,i)=>(S.carts[i]||[]).includes(k)?t.c:null).filter(Boolean);return `<button aria-pressed="${(S.carts[S.sel]||[]).includes(k)}" class="it ${(S.carts[S.sel]||[]).includes(k)?'in':''}" style="--tc:${S.teams[S.sel].c}" data-it="${k}"><img src="${img(it.img)}" alt=""><span class="n">${esc(it.n)}</span><span class="p">${money(it.p)}</span><span class="dots">${own.map(c=>`<i style="background:${c}"></i>`).join('')}</span></button>`}).join('')}</div>
-<div class="carts"><p class="frame" style="font-size:1em">We bought <b>___</b>, <b>___</b>, and <b>___</b>. Together they cost <b>$___</b>. We have <b>$___</b> left.</p>
-${S.teams.map((t,i)=>{const v=tot(i),list=(S.carts[i]||[]).map(k=>SHOP[k].n).join(', ');return `<button class="cart ${S.sel===i?'sel':''} ${v>100?'over':''} ${best&&best.includes(i)?'win':''}" style="--tc:${t.c}" aria-pressed="${S.sel===i}" data-sel="${i}"><span class="top"><span>${esc(t.n)}</span><b>${money(v)}${v>100?' · Over!':v>0?` · $${(100-v).toFixed(2)} left`:''}</b></span><span class="meter"><i style="width:${Math.min(100,v)}%"></i></span><span class="lst">${esc(list||'Tap this team, then tap items')}</span></button>`}).join('')}
-${V.win?who('r5',3,best):'<div class="ctrl"><button class="go" id="win">Who wins?</button><button class="ghost" id="clr">Clear this cart</button></div>'}</div></div>`},
+r5(){const P=PARTY,st=P.stops,n=st.length,i=S.i.r5,pk=t=>S.party[t]||[],tot=t=>pk(t).reduce((s,o,k)=>s+(o==null?0:st[k].opts[o].p),0),left=v=>v>P.budget?`Over by ${money(v-P.budget)}!`:`${money(P.budget-v)} left`;
+const bar=`<div class="tots">${S.teams.map((t,ti)=>{const v=tot(ti);return `<div class="cart ${v>P.budget?'over':''}" style="--tc:${t.c}"><span class="top"><span>${esc(t.n)}</span><b>${money(v)}</b></span><span class="meter"><i style="width:${Math.min(100,v/P.budget*100)}%"></i></span><span class="lst">${v?left(v):'Budget: '+money(P.budget)}</span></div>`}).join('')}</div>`;
+const navB=`<div class="ctrl"><button class="ghost" data-p5="-1" ${i===0?'disabled':''}>◀ Back</button><button class="go" data-p5="1" ${i>n?'hidden':''}>${i===0?'Start shopping ▶':i===n?'Check the carts ▶':'Next stop ▶'}</button></div>`;
+const H=c=>head('Round 5 · Holiday Party Showcase',c,`Budget: <b>${money(P.budget)}</b> for everything`);
+if(i===0)return `${H('')}<div class="party"><div class="card story"><h2>Your family is coming to your holiday party! 🎉</h2><p>You have <b class="hl">$150</b>. Buy <b>dinner</b> and <b>one gift for each person</b>. Make everyone happy. Don't go over $150!</p></div>
+<div class="fam">${st.map(s=>`<div class="pp"><b>${esc(s.who)}</b>${s.sub?`<small>${esc(s.sub)}</small>`:''}<span class="bub">“${esc(s.wish)}”</span></div>`).join('')}</div>
+<p class="frame">Plan with your team on your worksheet. Then the captain tells the class: <b>We bought ___ for ___ because ___.</b></p>${navB}</div>`;
+if(i>n){const ok=S.teams.map((_,t)=>st.every((_,k)=>pk(t)[k]!=null)&&tot(t)<=P.budget),best=S.teams.map((_,t)=>t).filter(t=>ok[t]);
+return `${H('Check')}<div class="party"><div class="checks">${S.teams.map((t,ti)=>{const v=tot(ti);return `<div class="ck ${ok[ti]?'good':''}" style="--tc:${t.c}"><h3>${esc(t.n)}</h3><ul>${st.map((s,k)=>{const o=pk(ti)[k];return `<li><span>${esc(s.who)}</span>${o==null?'<i>nothing yet!</i>':`<b>${esc(s.opts[o].n)}</b><em>${money(s.opts[o].p)}</em>`}</li>`}).join('')}</ul><p class="sum">${money(v)} · ${v>P.budget?`<span class="bad">Over by ${money(v-P.budget)}!</span>`:`${money(P.budget-v)} left`}</p></div>`}).join('')}</div>
+<p class="frame">Is everyone happy? Tell the class why. <b>We bought ___ for ___ because ___.</b> &nbsp;<b>The ___ is cheaper than the ___.</b></p>
+<p class="hint" style="margin:0;color:#c9c6d8">2 points: a gift for everyone <b>and</b> $150 or less (highlighted). 1 point: the best reasons. The class votes!</p>
+${who('r5',2,best)}${who('r5why',1)}${navB}</div>`}
+const s=st[i-1];return `${H(`Stop ${i} of ${n}`)}<div class="party"><div class="wish"><span class="nm">${esc(s.who)}${s.sub?`<small>${esc(s.sub)}</small>`:''}</span><span class="bub">“${esc(s.wish)}”</span></div>
+<div class="opts" style="--n:${s.opts.length}">${s.opts.map((o,k)=>`<div class="opt"><img src="${img(o.img)}" alt="${esc(o.n)}"><span class="n">${esc(o.n)}</span><span class="p">${money(o.p)}</span><div class="pk" role="group" aria-label="Which teams buy ${esc(o.n)}?">${S.teams.map((t,ti)=>`<button style="--tc:${t.c}" aria-pressed="${pk(ti)[i-1]===k}" data-pk="${k}" data-ti="${ti}">${pk(ti)[i-1]===k?'✓ ':''}${esc(t.n)}</button>`).join('')}</div></div>`).join('')}</div>
+<p class="frame">We bought <b>___</b> for ${esc(s.who==='Dinner'?'dinner':s.who.replace('Your ','my '))} because <b>___</b>.</p>${bar}${navB}</div>`},
 l1(){return lesson('l1')},l2(){return lesson('l2')},l3(){return lesson('l3')},
 end(){const o=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s),max=Math.max(1,o[0].s);return `${head('And the winners are…','','')}
 <div class="podium">${o.map((t,r)=>`<div class="pod" style="--tc:${t.c}"><span class="nm">${r===0?'🏆 ':''}${esc(t.n)}</span><div class="blk" style="height:${Math.max(18,t.s/max*42)}vh;animation-delay:${(o.length-r)*.25}s">${t.s}</div></div>`).join('')}</div>
@@ -383,16 +411,14 @@ if(d.aw){award(d.aw,+d.ti,+d.p);return}
 if(d.mv){move(+d.mv);return}
 if(d.st!=null){V.phase=+d.st;V.shown=0;V.showAns=false;render();return}
 if(d.tc){if(+d.tc>0&&S.teams.length<6){const i=S.teams.length;S.teams.push({n:'Team '+(i+1),s:0,c:COLORS[i]})}else if(+d.tc<0&&S.teams.length>2)S.teams.pop();S.sel=Math.min(S.sel,S.teams.length-1);S.turn=Math.min(S.turn,S.teams.length-1);save();render();return}
-if(d.it){const c=S.carts[S.sel]=S.carts[S.sel]||[],k=+d.it,j=c.indexOf(k);j<0?c.push(k):c.splice(j,1);V.win=false;save();render();return}
-if(d.sel){S.sel=+d.sel;save();render();return}
+if(d.pk!=null){const t=+d.ti,a=S.party[t]=S.party[t]||[],k=S.i.r5-1,o=+d.pk;a[k]=a[k]===o?null:o;save();render();return}
+if(d.p5){S.i.r5=Math.max(0,Math.min(PARTY.stops.length+1,S.i.r5+ +d.p5));save();render();scrollTo(0,0);return}
 switch(b.id){
 case 'rev':reveal();break;
 case 'lnext':lessonNext();break;
 case 'lall':V.shown=999;applyReveal();break;
 case 'ph':V.phase=1;V.showAns=false;render();break;
 case 'ans':case 'cans':{V.showAns=true;tone('ding');render();const e=$('.fix')||$('.card .ans');say(e?e.textContent:'Answers shown.');break}
-case 'win':V.win=true;tone('win');render();break;
-case 'clr':S.carts[S.sel]=[];save();render();break;
 case 'reset':if(V.confirm){const t=S.teams.map(x=>({...x,s:0}));S=fresh();S.teams=t;V.confirm=false;save();render()}else{V.confirm=true;render()}break;
 case 'spin':{if(V.spinning)return;const svg=document.querySelector('.wheel svg');if(!svg)return;const seg=Math.floor(Math.random()*SEG.length);const cur=((V.spin%360)+360)%360;V.spin+=360*5+((360-seg*45)-cur+360)%360+(Math.random()*30-15);V.spinning=true;V.ch=null;V.showAns=false;b.disabled=true;
 const t=S.teams[S.turn],side=document.querySelector('.wheelwrap>div:last-child');if(side)side.innerHTML=`<div class="card" style="--tc:${t.c}"><span class="turn">${esc(t.n)}</span><h3>Spinning…</h3><p class="hint">Where will it stop?</p></div>`;
