@@ -40,6 +40,7 @@ main{flex:1;min-height:0;overflow:auto;padding:clamp(10px,1.4vw,28px) max(2.5vw,
 .play{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,2.5vw,48px);align-items:center}
 .photo{margin:0;border-radius:24px;overflow:hidden;background:#111;box-shadow:0 30px 60px #0008;height:min(calc(100vh - 290px),36vw);min-height:200px;position:relative;border:6px solid var(--paper)}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo img.fit{object-fit:contain}
 .photo .bonus{position:absolute;top:14px;left:14px;background:var(--orange);color:var(--ink);font-weight:800;border-radius:99px;padding:4px 16px}
 .info{display:flex;flex-direction:column;gap:12px}
 .info h2{margin:0;font-size:clamp(32px,3.4vw,72px);line-height:1.05}
@@ -222,7 +223,7 @@ const R2=[
  {img:'airpods',n:'AirPods Pro 3',d:"Apple's price, at the Apple Store",real:249,say:'two forty-nine'},
  {img:'jacket',n:'A North Face Nuptse jacket',d:'the puffy winter jacket, for men',real:380,say:'three hundred eighty dollars'},
  {img:'switch',n:'A Nintendo Switch 2',d:"Nintendo's price, the game system only",real:499.99,say:'four ninety-nine ninety-nine',bonus:1},
- {img:'accord',n:'A new Honda Accord',d:'the basic car (LX), before fees',real:28395,say:'twenty-eight thousand three hundred ninety-five dollars',bonus:1}];
+ {img:'accord',fit:1,n:'A new 2027 Honda Accord',d:'the basic car (LX), before fees',real:28695,say:'twenty-eight thousand six hundred ninety-five dollars',bonus:1}];
 const R3=[
  {img:'subway',n:'A subway ride in Boston',d:'MBTA, with a CharlieCard',then:'$2.25',now:'$2.40',year:2019,thing:'The subway fare',forTxt:'seven years'},
  {img:'statehouse',n:'Minimum wage in Massachusetts',d:'for one hour of work',then:'$14.25',now:'$15.00',year:2023,thing:'The Massachusetts minimum wage',forTxt:'three years'},
@@ -295,14 +296,14 @@ setup(){return `${head('Welcome to The Price Game!','','Teams of 4 or 5 · mix t
 <p style="margin-top:22px"><button class="go" data-go="l1">Start the first mini lesson ▶</button></p>
 <details><summary>Photo credits</summary><div id="credits">Loading…</div></details></div></div>`},
 r1(){const it=R1[S.i.r1],key='r1-'+S.i.r1;return `${head('Round 2 · Higher or Lower',counter(R1,'r1'),'1 point · everyone reads the price first')}
-<div class="play"><figure class="photo"><img src="${img(it.img)}" alt="${esc(it.n)}">${it.bonus?'<span class="bonus">Bonus</span>':''}</figure>
+<div class="play"><figure class="photo"><img src="${img(it.img)}" alt="${esc(it.n)}"${it.fit?' class="fit"':''}>${it.bonus?'<span class="bonus">Bonus</span>':''}</figure>
 <div class="info"><h2>${esc(it.n)}</h2><p class="det">${esc(it.d)}</p><p class="q">Is it cheaper or more expensive than…</p>
 <div class="tags flip ${V.rev?'on':''}"><div class="tag" style="transform:none;opacity:1"><span class="l">Read it!</span><span class="a">${it.anchor}</span></div><div class="tag real" ${V.rev?'':'aria-hidden="true"'}><span class="l">The real price</span><span class="a">${it.real}</span></div><span class="stamp ${it.dir}" ${V.rev?'':'aria-hidden="true"'}>${it.dir==='more'?'MORE EXPENSIVE ⬆':'CHEAPER ⬇'}</span></div>
 ${V.rev?`<p class="say on">Say it together: “${esc(it.n)} is ${it.dir==='more'?'more expensive':'cheaper'} than ${it.anchor}. It's ${it.real.startsWith('about')?'about ':''}${esc(it.say)}.”</p>${who(key,1)}`:`<p class="frame">I think it's <b>cheaper than</b> ${it.anchor}. / I think it's <b>more expensive than</b> ${it.anchor}.</p>`}
 <div class="ctrl">${V.rev?'':'<button class="go" id="rev">Reveal the price</button>'}${nav(R1,'r1')}</div></div></div>`},
 r2(){const it=R2[S.i.r2],key='r2-'+S.i.r2,b=S.bids[key]||{};const best=V.rev?(closest(S.teams.map((_,i)=>b[i]),it.real,true)||closest(S.teams.map((_,i)=>b[i]),it.real,false)):null;
 return `${head('Round 1 · Closest Bid',counter(R2,'r2'),'2 points · closest without going over')}
-<div class="play"><figure class="photo"><img src="${img(it.img)}" alt="${esc(it.n)}">${it.bonus?'<span class="bonus">Bonus</span>':''}</figure>
+<div class="play"><figure class="photo"><img src="${img(it.img)}" alt="${esc(it.n)}"${it.fit?' class="fit"':''}>${it.bonus?'<span class="bonus">Bonus</span>':''}</figure>
 <div class="info"><h2>${esc(it.n)}</h2><p class="det">${esc(it.d)}</p>
 <p class="frame">Captain: “We think it costs <b>$___</b>.”</p>
 <div class="bids">${S.teams.map((t,i)=>{const v=b[i],over=V.rev&&v!=null&&v>it.real;return `<div class="bid ${best&&best.includes(i)?'win':''}" style="--tc:${t.c}"><label for="bid${i}">${esc(t.n)}</label><input id="bid${i}" type="number" inputmode="decimal" min="0" step="0.01" data-bid="${i}" value="${v??''}" ${V.rev?'disabled':''}><span class="note">${V.rev&&v!=null?(over?'Over!':best&&best.includes(i)?'Closest!':''):''}</span></div>`}).join('')}</div>
